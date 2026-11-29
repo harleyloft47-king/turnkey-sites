@@ -49,6 +49,7 @@ Open `team.json` on GitHub, click the pencil icon, and copy an existing entry:
 - `id`: lowercase letters, numbers and dashes only, different for each person.
 - `skin`: light, fair, medium, tan, brown or deep. `hair`: black, brown, auburn, blonde, red or grey. `style`: short, long, bun or curly. `color`: their shirt colour.
 - `order`: lower numbers show first.
+- `photoPath` (optional): a photo to show instead of the illustrated portrait. Upload the image into a `photos` folder in this repository (Add file → Upload files), then set `"photoPath": "photos/maya.jpg"`. JPG, PNG or WebP; a head-and-shoulders shot works best.
 
 Commit the change and the page updates within a couple of minutes. Messages to a team member are prepared as an email to them, with a copy to the owner.
 

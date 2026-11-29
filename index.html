@@ -332,6 +332,11 @@ textarea.s-in{min-height:100px}
 .trole{margin:4px 0 0;color:var(--blue);font-weight:600}.tbio{margin:12px 0 0;color:var(--mute)}
 .tacts{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;padding-top:18px}
 #tmForm{display:grid;gap:14px;margin-top:18px}#tmForm label{display:grid;gap:6px;font-size:14px;font-weight:600}
+.tphoto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%}
+.tphotorow label{position:relative}
+.tphotofield{display:grid;gap:8px}.tlab{font-size:14px;font-weight:600}.tphotorow{display:flex;flex-wrap:wrap;gap:10px}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+label.btn:focus-within{outline:3px solid var(--blue);outline-offset:3px}
 </style>
 </head>
 <body>
@@ -1509,11 +1514,24 @@ function normMember(d){
   return {id:d.id,name:str(x.name,60)||'Team member',role:str(x.role,60),bio:str(x.bio,400),email:okEmail(email)?email:'',
     skills:(Array.isArray(x.skills)?x.skills:[]).map(v=>str(v,30)).filter(Boolean).slice(0,6),
     skin:SKINS[x.skin]?x.skin:'medium',hair:HAIRS[x.hair]?x.hair:'brown',style:STYLES.includes(x.style)?x.style:'short',
-    color:hex(x.color,'#2F4BFF'),order:num(x.order,0)};
+    color:hex(x.color,'#2F4BFF'),order:num(x.order,0),
+    photoId:typeof x.photoId==='string'&&/^[A-Za-z0-9_-]{4,120}$/.test(x.photoId)?x.photoId:'',
+    photoPath:typeof x.photoPath==='string'&&/^photos\/[A-Za-z0-9._-]+\.(jpe?g|png|webp)$/i.test(x.photoPath)?x.photoPath:''};
+}
+let assetsNS=null;
+async function shrinkImage(file){
+  const url=URL.createObjectURL(file);
+  try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+    const W=900,H=720,cv=document.createElement('canvas');cv.width=W;cv.height=H;const cx=cv.getContext('2d');
+    const sc=Math.max(W/img.naturalWidth,H/img.naturalHeight),dw=img.naturalWidth*sc,dh=img.naturalHeight*sc;
+    cx.fillStyle='#fff';cx.fillRect(0,0,W,H);cx.drawImage(img,(W-dw)/2,Math.min(0,(H-dh)*.25),dw,dh);
+    return await new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(new Error('encode')),'image/jpeg',.86));
+  }finally{URL.revokeObjectURL(url)}
 }
 const sortTeam=a=>a.sort((p,q)=>p.order-q.order||p.name.localeCompare(q.name));
 const first=n=>String(n).split(' ')[0];
-function avatar(m,h){return `<div class="tav" style="height:${h||240}px">${svgw(face(200,130,SKINS[m.skin],HAIRS[m.hair],m.style,m.color),tint(m.color,82))}</div>`}
+const photoSrc=m=>m.photoId?'/_blob/'+m.photoId:(m.photoPath||'');
+function avatar(m,h){const src=m._preview||photoSrc(m);if(src)return `<div class="tav" style="height:${h||240}px"><img src="${esc(src)}" alt="Photo of ${esc(m.name||'team member')}" class="tphoto"></div>`;return `<div class="tav" style="height:${h||240}px">${svgw(face(200,130,SKINS[m.skin],HAIRS[m.hair],m.style,m.color),tint(m.color,82))}</div>`}
 function teamPage(){
   const body=teamStatus==='loading'?'<div class="empty">Loading the team…</div>':!TEAM.length?`<div class="empty">The team page is being set up. In the meantime, email <a href="mailto:${OWNER_EMAIL}">${OWNER_EMAIL}</a>.</div>`:
   `<div class="tgrid">${TEAM.map(m=>`<article class="tcard">${avatar(m)}<div class="tbody"><h2>${esc(m.name)}</h2>${m.role?`<p class="trole">${esc(m.role)}</p>`:''}${m.bio?`<p class="tbio">${esc(m.bio)}</p>`:''}${m.skills.length?`<div class="chips" style="margin-top:12px">${m.skills.map(s=>`<span class="chip">${esc(s)}</span>`).join('')}</div>`:''}
@@ -1547,7 +1565,7 @@ function bindTeam(){
 const tblank={name:'',role:'Website builder',email:'',bio:'',skills:'Design, Setup, Launch',skin:'medium',hair:'brown',style:'short',color:'#2F4BFF'};
 function teamListHTML(){
   if(!TEAM.length)return '<p class="note" style="margin-top:14px">No one on the team yet. Add yourself first.</p>';
-  return `<ul class="sitelist">${TEAM.map(m=>`<li><div class="who"><span class="sw" style="position:relative;overflow:hidden;width:44px;height:44px">${svgw(face(200,130,SKINS[m.skin],HAIRS[m.hair],m.style,m.color),tint(m.color,82))}</span><div><strong>${esc(m.name)}</strong><small>${esc(m.role||'')} · ${esc(m.email||'no email')}</small></div></div>
+  return `<ul class="sitelist">${TEAM.map(m=>`<li><div class="who"><span class="sw" style="position:relative;overflow:hidden;width:44px;height:44px">${photoSrc(m)?`<img src="${esc(photoSrc(m))}" alt="" class="tphoto">`:svgw(face(200,130,SKINS[m.skin],HAIRS[m.hair],m.style,m.color),tint(m.color,82))}</span><div><strong>${esc(m.name)}</strong><small>${esc(m.role||'')} · ${esc(m.email||'no email')}</small></div></div>
   <div class="acts"><button class="btn sm" data-tedit="${m.id}">Edit</button><button class="btn sm danger" data-tdel="${m.id}">Remove</button></div>
   ${teamConfirm===m.id?`<div class="confirm" role="alert"><span>Remove <strong>${esc(m.name)}</strong> from the team page? This can’t be undone.</span><button class="btn sm danger solid" data-tyes="${m.id}">Yes, remove</button><button class="btn sm" data-tno>Cancel</button></div>`:''}</li>`).join('')}</ul>`;
 }
@@ -1563,26 +1581,39 @@ function teamAdmin(){
       <label class="full">Email * <input name="email" type="email" maxlength="120" required value="${esc(v.email)}"></label>
       <label class="full">Short bio<textarea name="bio" maxlength="400">${esc(v.bio)}</textarea></label>
       <label class="full">Skills (comma separated)<input name="skills" value="${esc(v.skills)}"></label>
+      <div class="full tphotofield"><span class="tlab">Photo</span>${assetsNS?`<div class="tphotorow"><label class="btn sm" style="cursor:pointer">${e&&photoSrc(e)?'Replace photo':'Upload a photo'}<input type="file" id="tPhoto" accept="image/*" class="vh"></label><button type="button" class="btn sm" id="tPhotoRm" ${e&&photoSrc(e)?'':'hidden'}>Remove photo</button></div><small class="note">JPG or PNG. It’s cropped to fit the card, so a head-and-shoulders shot works best. Without a photo, the illustrated portrait below is used.</small>`:'<small class="note">Photo uploads are only available to the shop owner on the Claude version of this page.</small>'}</div>
       <label>Skin tone<select name="skin">${opts(SKINS,v.skin)}</select></label>
       <label>Hair colour<select name="hair">${opts(HAIRS,v.hair)}</select></label>
       <label>Hair style<select name="style">${STYLES.map(s=>`<option ${s===v.style?'selected':''}>${s}</option>`).join('')}</select></label>
       <label>Shirt colour<input name="color" type="color" value="${esc(v.color)}"></label>
     </div><p class="err" id="teamErr" hidden></p>
     <div style="display:flex;flex-wrap:wrap;gap:10px"><button class="btn primary" type="submit" id="teamSave">${e?'Save changes':'Add to team'}</button>${e?'<button class="btn" type="button" id="teamCancel">Cancel</button>':''}</div></form></div>
-  <div style="display:grid;gap:24px"><div class="panel"><h2>Portrait preview</h2><div id="teamPv" style="margin-top:14px;border-radius:14px;overflow:hidden"></div></div>
+  <div style="display:grid;gap:24px"><div class="panel"><h2>Card preview</h2><div id="teamPv" style="margin-top:14px;border-radius:14px;overflow:hidden"></div></div>
   <div class="panel"><h2>On the team <span class="note" style="font:500 16px Inter">(${TEAM.length})</span></h2><div id="teamList">${teamListHTML()}</div></div></div></div></section>`;
 }
 function bindTeamAdmin(){
   const f=$('#teamForm');if(!f)return;
   const vals=()=>{const g=n=>f.elements[n].value;return {name:g('name').trim(),role:g('role').trim(),email:g('email').trim(),bio:g('bio').trim(),skills:g('skills').split(',').map(s=>s.trim()).filter(Boolean).slice(0,6),skin:g('skin'),hair:g('hair'),style:g('style'),color:hex(g('color'),'#2F4BFF')}};
-  const pv=()=>{const x=vals();$('#teamPv').innerHTML=avatar({...x,skin:SKINS[x.skin]?x.skin:'medium',hair:HAIRS[x.hair]?x.hair:'brown'},220)};pv();f.oninput=pv;f.onchange=pv;
+  const cur=teamEditing&&TEAM.find(m=>m.id===teamEditing);
+  let photo={blob:null,url:'',removed:false,keepId:cur?cur.photoId:'',keepPath:cur?cur.photoPath:''};
+  const pv=()=>{const x=vals();const prev=photo.url||(!photo.removed&&(photo.keepId?'/_blob/'+photo.keepId:photo.keepPath))||'';$('#teamPv').innerHTML=avatar({...x,skin:SKINS[x.skin]?x.skin:'medium',hair:HAIRS[x.hair]?x.hair:'brown',_preview:prev},220)};pv();f.oninput=pv;f.onchange=pv;
+  const fi=$('#tPhoto'),rm=$('#tPhotoRm'),err0=$('#teamErr');
+  if(fi)fi.onchange=async()=>{const file=fi.files&&fi.files[0];if(!file)return;
+    if(!/^image\//.test(file.type)){err0.textContent='Please choose an image file (JPG or PNG).';err0.hidden=false;return}
+    try{const b=await shrinkImage(file);if(photo.url)URL.revokeObjectURL(photo.url);photo.blob=b;photo.url=URL.createObjectURL(b);photo.removed=false;rm.hidden=false;err0.hidden=true;pv()}
+    catch(x){err0.textContent='That image couldn’t be read. Try a different JPG or PNG.';err0.hidden=false}};
+  if(rm)rm.onclick=()=>{if(photo.url)URL.revokeObjectURL(photo.url);photo={blob:null,url:'',removed:true,keepId:'',keepPath:''};rm.hidden=true;if(fi)fi.value='';pv()};
   const c=$('#teamCancel');if(c)c.onclick=()=>{teamEditing=null;current='';view()};
   f.onsubmit=async ev=>{ev.preventDefault();const x=vals(),err=$('#teamErr');
     if(!x.name||!okEmail(x.email)){err.textContent='Please add a name and a valid email address.';err.hidden=false;return}err.hidden=true;
     const prev=teamEditing&&TEAM.find(m=>m.id===teamEditing);
     let id=teamEditing;if(!id){let b=slug(x.name)||'member',i=2;id=b;while(TEAM.some(m=>m.id===id))id=b+'-'+i++}
     const b=$('#teamSave');b.disabled=true;b.textContent='Saving…';
-    try{await db.collection('team').doc(id).set({...x,order:prev?prev.order:Date.now()});toast(prev?'Changes saved':'Added to the team');teamEditing=null;current='';view();const ta=$('#teamAdmin');if(ta)ta.scrollIntoView()}
+    try{let photoId=photo.keepId,photoPath=photo.keepPath;
+      if(photo.blob){b.textContent='Uploading photo…';const up=await assetsNS.upload(photo.blob);photoId=up.id;photoPath=''}
+      if(photo.removed&&!photo.blob){photoId='';photoPath=''}
+      b.textContent='Saving…';
+      await db.collection('team').doc(id).set({...x,photoId,photoPath,order:prev?prev.order:Date.now()});toast(prev?'Changes saved':'Added to the team');teamEditing=null;current='';view();const ta=$('#teamAdmin');if(ta)ta.scrollIntoView()}
     catch(e2){b.disabled=false;b.textContent=prev?'Save changes':'Add to team';err.textContent='Couldn’t save. Check your connection and try again.';err.hidden=false}};
   const L=$('#teamList');L.onclick=async ev=>{const t=ev.target.closest('button');if(!t)return;
     if(t.dataset.tedit){teamEditing=t.dataset.tedit;teamConfirm=null;current='';view();$('#teamAdmin').scrollIntoView();return}
@@ -1666,6 +1697,7 @@ view();
   let user=null;try{user=await window.claude.use('user')}catch(e){}
   try{canEdit=!!(user&&await user.canEdit())}catch(e){canEdit=false}
   const al=$('#adminLink');if(al)al.hidden=!canEdit;
+  if(canEdit){try{assetsNS=await window.claude.use('assets')}catch(e){assetsNS=null}if(current==='admin'&&$('#teamForm')){current='';view()}}
   if(!db){loadTeam();if(!(await loadLocal())){status='nodb';onData()}return}
   db.collection('team').onSnapshot(snap=>{TEAM=sortTeam(snap.docs.map(normMember).filter(Boolean));teamStatus='ready';onTeam()},()=>{loadTeam()});
   const timer=setTimeout(()=>{if(status==='loading'){status='slow';onData()}},10000);
