@@ -337,6 +337,22 @@ textarea.s-in{min-height:100px}
 .tphotofield{display:grid;gap:8px}.tlab{font-size:14px;font-weight:600}.tphotorow{display:flex;flex-wrap:wrap;gap:10px}
 .vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
 label.btn:focus-within{outline:3px solid var(--blue);outline-offset:3px}
+body.c-soft .btn,body.c-soft .pill,body.c-soft .plan,body.c-soft .chip,body.c-soft .badge{border-radius:12px}
+body.c-soft .card,body.c-soft .perk,body.c-soft .panel,body.c-soft .tcard,body.c-soft .bigframe,body.c-soft aside.buy,body.c-soft .custband,body.c-soft .feat div,body.c-soft table.cmp,body.c-soft .empty,body.c-soft .thumb{border-radius:12px}
+body.c-sharp .btn,body.c-sharp .pill,body.c-sharp .plan,body.c-sharp .chip,body.c-sharp .badge,body.c-sharp .tools input,body.c-sharp .tools select{border-radius:3px}
+body.c-sharp .card,body.c-sharp .perk,body.c-sharp .panel,body.c-sharp .tcard,body.c-sharp .bigframe,body.c-sharp aside.buy,body.c-sharp .custband,body.c-sharp .feat div,body.c-sharp table.cmp,body.c-sharp .empty,body.c-sharp .thumb,body.c-sharp .card .frame .win{border-radius:4px}
+:root[data-themed=dark]{color-scheme:dark}:root[data-themed=light]{color-scheme:light}
+.presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px}
+.preset{display:grid;gap:6px;text-align:left;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:10px;cursor:pointer;color:var(--ink);font:inherit}
+.preset[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 3px var(--soft)}
+.preset small{color:var(--mute);font-size:12px;line-height:1.35}
+.psw{display:block;height:64px;border-radius:9px;padding:10px;border:1px solid rgba(0,0,0,.08)}
+.psw>span{display:grid;gap:5px;height:100%;border-radius:6px;padding:8px;align-content:start}
+.psw i{display:block;height:5px;border-radius:3px;opacity:.75}.psw b{display:block;width:44%;height:10px;border-radius:5px;margin-top:2px}
+.tprev{margin-top:14px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px}
+.tprev-nav{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;font-size:14px}
+.tprev .card .meta{padding:16px}
+#lookAdmin .fgrid label{display:grid;gap:6px;font-size:14px;font-weight:600}#lookAdmin input[type=color]{width:100%;height:44px;padding:4px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);cursor:pointer}
 </style>
 </head>
 <body>
@@ -1378,7 +1394,7 @@ function admin(){
   const e=editing?SITES.find(s=>s.id===editing):null;
   const v=e?{...e,font:e.fontKey,pages:e.pages.join(', ')}:blank;
   const catOpts=[...new Set(['Food','Wellness','Services','Creative',...SITES.map(s=>s.cat)])].map(c=>`<option value="${esc(c)}">`).join('');
-  return `<div class="wrap" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding-top:28px"><div><h1 style="font-size:clamp(32px,4vw,44px)">Manage sites</h1><p class="note" style="margin-top:8px">Changes go live in the shop right away.</p></div><a class="btn" href="#home">View shop</a></div>
+  return `<div class="wrap" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding-top:28px"><div><h1 style="font-size:clamp(32px,4vw,44px)">Manage sites</h1><p class="note" style="margin-top:8px">Changes go live in the shop right away.</p></div><div style="display:flex;flex-wrap:wrap;gap:8px">${canEdit&&db&&status==='ready'?'<button class="btn sm" data-jump="teamAdmin">Team</button><button class="btn sm" data-jump="lookAdmin">Look &amp; feel</button>':''}<a class="btn" href="#home">View shop</a></div></div>
   <section class="wrap adm" style="margin-top:28px">
     <div class="panel">
       <h2 id="formTitle">${e?'Edit '+esc(e.name):'Add a new site'}</h2>
@@ -1628,15 +1644,76 @@ function onTeam(){
 }
 function builderOpts(sel){return `<option value="">Whoever’s available</option>${TEAM.map(m=>`<option value="${m.id}" ${m.id===sel?'selected':''}>${esc(m.name)}${m.role?' – '+esc(m.role):''}</option>`).join('')}`}
 
+/* ---------- look & feel ---------- */
+const PRESETS=[
+ {id:'default',name:'Default',note:'Follows each visitor’s light or dark mode',bg:'#F6F4EF',card:'#FFFFFF',ink:'#16161A',acc:'#2F4BFF'},
+ {id:'midnight',name:'Midnight',bg:'#120C22',card:'#1E1636',ink:'#F1ECFF',acc:'#7CF5C4'},
+ {id:'lavender',name:'Lavender',bg:'#F4F1FB',card:'#FFFFFF',ink:'#1E1636',acc:'#6B3FE0'},
+ {id:'graphite',name:'Graphite',bg:'#16181D',card:'#22252C',ink:'#ECEEF2',acc:'#5B8CFF'},
+ {id:'forest',name:'Forest',bg:'#EEF3EC',card:'#FFFFFF',ink:'#14261A',acc:'#2E7D4F'},
+ {id:'sunset',name:'Sunset',bg:'#FFF4EC',card:'#FFFFFF',ink:'#2A1A14',acc:'#D9481F'},
+ {id:'ocean',name:'Ocean',bg:'#EAF3F8',card:'#FFFFFF',ink:'#0E2233',acc:'#0B6FA8'},
+ {id:'mono',name:'Mono',bg:'#FFFFFF',card:'#F3F3F3',ink:'#111111',acc:'#111111'}];
+const CORNERS=[['round','Round'],['soft','Soft'],['sharp','Sharp']];
+let THEME=null,themeDraft=null;
+function normTheme(x){if(!x)return null;const t={preset:typeof x.preset==='string'?x.preset.slice(0,20):'custom',bg:hex(x.bg,''),card:hex(x.card,''),ink:hex(x.ink,''),acc:hex(x.acc,''),corners:CORNERS.some(c=>c[0]===x.corners)?x.corners:'round'};if(t.preset==='default')return {preset:'default',corners:t.corners};return t.bg&&t.card&&t.ink&&t.acc?t:{preset:'default',corners:t.corners}}
+function contrast(a,b){const l1=lum(a),l2=lum(b);return (Math.max(l1,l2)+.05)/(Math.min(l1,l2)+.05)}
+const mixc=(a,b,p)=>`color-mix(in srgb,${a} ${100-p}%,${b})`;
+function applyTheme(t){
+  const r=document.documentElement.style,keys=['--bg','--card','--well','--ink','--mute','--line','--blue','--blueInk','--soft'];
+  document.body.classList.remove('c-soft','c-sharp');
+  if(t&&t.corners&&t.corners!=='round')document.body.classList.add('c-'+t.corners);
+  if(!t||t.preset==='default'||!t.bg){keys.forEach(k=>r.removeProperty(k));document.documentElement.removeAttribute('data-themed');return}
+  const dark=lum(t.bg)<.2;
+  r.setProperty('--bg',t.bg);r.setProperty('--card',t.card);r.setProperty('--ink',t.ink);r.setProperty('--blue',t.acc);
+  r.setProperty('--blueInk',onColor(t.acc));r.setProperty('--well',mixc(t.bg,t.ink,dark?10:7));r.setProperty('--line',mixc(t.bg,t.ink,dark?22:16));
+  r.setProperty('--mute',mixc(t.ink,t.bg,dark?32:38));r.setProperty('--soft',mixc(t.bg,t.acc,dark?22:12));
+  document.documentElement.setAttribute('data-themed',dark?'dark':'light');
+}
+function themeAdmin(){
+  const d=themeDraft||THEME||{preset:'default',corners:'round'};const base=d.preset==='default'?PRESETS[0]:d;
+  const warn=[];if(d.preset!=='default'){if(contrast(base.ink,base.bg)<4.5)warn.push('Text on the background may be hard to read.');if(contrast(base.ink,base.card)<4.5)warn.push('Text on cards may be hard to read.');if(contrast(base.acc,base.bg)<3)warn.push('Buttons may not stand out from the background.')}
+  return `<section class="wrap" style="padding-bottom:80px" id="lookAdmin"><h1 style="font-size:clamp(28px,3.5vw,38px);margin-bottom:6px">Look &amp; feel</h1><p class="note" style="margin:0 0 20px">Changes preview across this page right away. Press Save to show them to visitors.</p>
+  <div class="adm" style="padding-bottom:0"><div class="panel">
+    <h2>Colour themes</h2>
+    <div class="presets" role="group" aria-label="Colour themes">${PRESETS.map(p=>`<button type="button" class="preset" data-preset="${p.id}" aria-pressed="${d.preset===p.id}"><span class="psw" style="background:${p.bg}"><span style="background:${p.card}"><i style="background:${p.ink}"></i><i style="background:${p.ink};width:60%"></i><b style="background:${p.acc}"></b></span></span><strong>${p.name}</strong>${p.note?`<small>${p.note}</small>`:''}</button>`).join('')}</div>
+    <h2 style="margin-top:28px">Your own colours</h2>
+    <div class="fgrid" style="margin-top:14px">${[['bg','Page background'],['card','Cards and panels'],['ink','Text'],['acc','Buttons and links']].map(k=>`<label>${k[1]}<input type="color" data-tc="${k[0]}" value="${base[k[0]]}"></label>`).join('')}</div>
+    <h2 style="margin-top:28px">Corners</h2>
+    <div class="s-slots" role="group" aria-label="Corners" style="margin-top:12px">${CORNERS.map(c=>`<button type="button" class="pill" data-corner="${c[0]}" aria-pressed="${(d.corners||'round')===c[0]}" style="border-radius:${c[0]==='round'?'999px':c[0]==='soft'?'12px':'4px'}">${c[1]}</button>`).join('')}</div>
+    ${warn.length?`<p class="err" style="margin-top:18px">${warn.map(esc).join(' ')}</p>`:''}
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:22px"><button class="btn primary" id="themeSave">Save look</button><button class="btn" id="themeUndo" ${themeDraft?'':'disabled'}>Undo changes</button></div>
+  </div>
+  <div class="panel"><h2>Preview</h2><div class="tprev">
+    <div class="tprev-nav"><strong>Turnkey</strong><span>Browse sites</span><span class="btn sm dark" style="min-height:34px;padding:0 14px">Find your site</span></div>
+    <div class="card" style="margin-top:14px;pointer-events:none"><div class="meta"><div class="row"><h3>Smile</h3><span class="price">from $490</span></div><p class="niche">Dentists and dental clinics</p><p class="more">View details →</p></div></div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px"><span class="btn primary">Buy this site</span><span class="btn">Try the live demo</span></div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px"><span class="pill" aria-pressed="true" style="display:inline-flex;align-items:center">All</span><span class="pill" style="display:inline-flex;align-items:center">Food</span><span class="pill" style="display:inline-flex;align-items:center">Health</span></div>
+    <p class="note" style="margin-top:14px">Small print and notes look like this.</p></div></div></div></section>`;
+}
+function bindThemeAdmin(){
+  const A=$('#lookAdmin');if(!A)return;
+  const redraw=()=>{applyTheme(themeDraft||THEME);const y=window.scrollY;A.outerHTML=themeAdmin();bindThemeAdmin();window.scrollTo(0,y)};
+  const cur=()=>themeDraft||THEME||{preset:'default',corners:'round'};
+  A.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{const p=PRESETS.find(x=>x.id===b.dataset.preset);themeDraft=p.id==='default'?{preset:'default',corners:cur().corners}:{preset:p.id,bg:p.bg,card:p.card,ink:p.ink,acc:p.acc,corners:cur().corners};redraw()});
+  A.querySelectorAll('[data-corner]').forEach(b=>b.onclick=()=>{themeDraft={...(cur().preset==='default'?{preset:'default'}:cur()),corners:b.dataset.corner};redraw()});
+  A.querySelectorAll('[data-tc]').forEach(inp=>{inp.oninput=()=>{const c=cur(),base=c.preset==='default'?PRESETS[0]:c;themeDraft={preset:'custom',bg:base.bg,card:base.card,ink:base.ink,acc:base.acc,corners:c.corners||'round',[inp.dataset.tc]:inp.value};applyTheme(themeDraft);A.querySelectorAll('[data-preset]').forEach(x=>x.setAttribute('aria-pressed','false'));const u=$('#themeUndo');if(u)u.disabled=false};inp.onchange=redraw});
+  const u=$('#themeUndo');if(u)u.onclick=()=>{themeDraft=null;redraw()};
+  const s=$('#themeSave');s.onclick=async()=>{const t=themeDraft||THEME||{preset:'default',corners:'round'};s.disabled=true;s.textContent='Saving…';
+    try{await db.doc('settings/theme').set(t.preset==='default'?{preset:'default',corners:t.corners||'round'}:{preset:t.preset,bg:t.bg,card:t.card,ink:t.ink,acc:t.acc,corners:t.corners||'round'});THEME=normTheme(t);themeDraft=null;toast('Look saved');redraw()}
+    catch(e){s.disabled=false;s.textContent='Save look';toast('Couldn’t save. Try again.')}};
+}
+
 /* ---------- routing ---------- */
 let current='';
 function view(){
   const id=location.hash.slice(1);const v=$('#view');
+  if(id!=='admin'&&themeDraft){themeDraft=null;applyTheme(THEME)}
   if(id.startsWith('demo-')){const s=SITES.find(x=>x.id===id.slice(5));if(s){document.body.classList.add('demo-mode');current='demo:'+s.id;v.innerHTML=demo(s);bindDemo(s);document.title=s.name+' demo · Turnkey Sites';window.scrollTo(0,0);return}}
   document.body.classList.remove('demo-mode');v.onclick=v.oninput=v.onsubmit=null;
   if(id==='team'){document.body.classList.remove('demo-mode');current='team';v.innerHTML=teamPage();bindTeam();document.title='Our team · Turnkey Sites';window.scrollTo(0,0);return}
   if(id==='custom'){document.body.classList.remove('demo-mode');current='custom';v.innerHTML=customPage();bindCustom();document.title='Custom websites · Turnkey Sites';window.scrollTo(0,0);return}
-  if(id==='admin'){current='admin';v.innerHTML=admin()+(canEdit&&db&&status==='ready'?teamAdmin():'');bindAdmin();bindList();bindTeamAdmin();document.title='Admin · Turnkey Sites';return}
+  if(id==='admin'){current='admin';const full=canEdit&&db&&status==='ready';v.innerHTML=admin()+(full?teamAdmin()+themeAdmin():'');bindAdmin();bindList();bindTeamAdmin();bindThemeAdmin();v.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{const t=document.getElementById(b.dataset.jump);if(t)t.scrollIntoView()});document.title='Admin · Turnkey Sites';return}
   const s=SITES.find(x=>x.id===id);
   if(s){const same=current==='site:'+id;const y=window.scrollY;current='site:'+id;v.innerHTML=listing(s);document.title=s.name+' · Turnkey Sites';window.scrollTo(0,same?y:0);bindListing(s);return}
   if(id&&!['home','top','catalog','how','faq'].includes(id)&&(status==='loading'||status==='slow')){current='wait';v.innerHTML='<section class="wrap band"><div class="empty">Loading…</div></section>';return}
@@ -1692,13 +1769,15 @@ view();
   const loadLocal=async()=>{try{const r=await fetch('sites.json',{cache:'no-store'});if(!r.ok)return false;const arr=await r.json();if(!Array.isArray(arr))return false;SITES=arr.map(x=>norm({id:String(x.id||''),data:()=>x})).filter(Boolean).sort((a,b)=>b.order-a.order||a.name.localeCompare(b.name));status='ready';onData();return true}catch(e){return false}};
   const loadTeam=async()=>{try{const r=await fetch('team.json',{cache:'no-store'});const arr=r.ok?await r.json():[];TEAM=sortTeam((Array.isArray(arr)?arr:[]).map(x=>normMember({id:String(x.id||''),data:()=>x})).filter(Boolean))}catch(e){TEAM=[]}teamStatus='ready';onTeam()};
   const use=window.claude&&window.claude.use;
-  if(!use){loadTeam();if(!(await loadLocal())){status='nodb';onData()}return}
+  const loadThemeLocal=async()=>{try{const r=await fetch('theme.json',{cache:'no-store'});if(r.ok){THEME=normTheme(await r.json());applyTheme(THEME)}}catch(e){}};
+  if(!use){loadThemeLocal();loadTeam();if(!(await loadLocal())){status='nodb';onData()}return}
   try{db=await window.claude.use('db')}catch(e){db=null}
   let user=null;try{user=await window.claude.use('user')}catch(e){}
   try{canEdit=!!(user&&await user.canEdit())}catch(e){canEdit=false}
   const al=$('#adminLink');if(al)al.hidden=!canEdit;
   if(canEdit){try{assetsNS=await window.claude.use('assets')}catch(e){assetsNS=null}if(current==='admin'&&$('#teamForm')){current='';view()}}
-  if(!db){loadTeam();if(!(await loadLocal())){status='nodb';onData()}return}
+  if(!db){loadThemeLocal();loadTeam();if(!(await loadLocal())){status='nodb';onData()}return}
+  db.doc('settings/theme').onSnapshot(sn=>{THEME=sn.exists?normTheme(sn.data()):null;if(!themeDraft)applyTheme(THEME)},()=>{});
   db.collection('team').onSnapshot(snap=>{TEAM=sortTeam(snap.docs.map(normMember).filter(Boolean));teamStatus='ready';onTeam()},()=>{loadTeam()});
   const timer=setTimeout(()=>{if(status==='loading'){status='slow';onData()}},10000);
   db.collection('sites').onSnapshot(snap=>{

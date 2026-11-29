@@ -24,6 +24,9 @@ The demos also include Harbor (restaurants), Bloom (salons), Ledger (accountants
 - `index.html`: the whole site (shop, listings, live demos, custom-website page, admin) in one file. All illustrations are drawn in code as SVG.
 - `sites.json`: the catalog. Edit names, prices, colors, pages and descriptions here.
 - `team.json`: the people on the **Our team** page. Each person gets an illustrated portrait, a bio, skills and a Contact button that emails them directly.
+- `theme.json`: the site's colours and corner style. Use `"preset": "default"` (follows each visitor's light or dark mode), or set your own, for example:
+  `{"preset": "custom", "bg": "#120C22", "card": "#1E1636", "ink": "#F1ECFF", "acc": "#7CF5C4", "corners": "soft"}`.
+  `corners` is `round`, `soft` or `sharp`. The admin page on the Claude version lets you try themes visually and copy the colours.
 - `hero.jpg`: the homepage background image.
 
 ## Adding someone to the team
