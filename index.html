@@ -355,6 +355,9 @@ body.c-sharp .card,body.c-sharp .perk,body.c-sharp .panel,body.c-sharp .tcard,bo
 .tprev-nav{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;font-size:14px}
 .tprev .card .meta{padding:16px}
 #lookAdmin .fgrid label{display:grid;gap:6px;font-size:14px;font-weight:600}#lookAdmin input[type=color]{width:100%;height:44px;padding:4px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);cursor:pointer}
+#admList,#teamList{max-height:min(560px,62vh);overflow-y:auto;overscroll-behavior:contain;padding-right:6px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+#admList::-webkit-scrollbar,#teamList::-webkit-scrollbar{width:10px}#admList::-webkit-scrollbar-thumb,#teamList::-webkit-scrollbar-thumb{background:var(--line);border-radius:10px;border:3px solid var(--card)}
+.adm{padding-bottom:56px}
 </style>
 </head>
 <body>
