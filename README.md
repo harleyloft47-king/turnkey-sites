@@ -23,7 +23,34 @@ The demos also include Harbor (restaurants), Bloom (salons), Ledger (accountants
 
 - `index.html`: the whole site (shop, listings, live demos, custom-website page, admin) in one file. All illustrations are drawn in code as SVG.
 - `sites.json`: the catalog. Edit names, prices, colors, pages and descriptions here.
+- `team.json`: the people on the **Our team** page. Each person gets an illustrated portrait, a bio, skills and a Contact button that emails them directly.
 - `hero.jpg`: the homepage background image.
+
+## Adding someone to the team
+
+Open `team.json` on GitHub, click the pencil icon, and copy an existing entry:
+
+```json
+{
+  "id": "maya-lopez",
+  "name": "Maya Lopez",
+  "role": "Web designer",
+  "email": "maya@example.com",
+  "bio": "A sentence or two about them.",
+  "skills": ["Branding", "Photos"],
+  "skin": "tan",
+  "hair": "black",
+  "style": "long",
+  "color": "#B76E79",
+  "order": 2
+}
+```
+
+- `id`: lowercase letters, numbers and dashes only, different for each person.
+- `skin`: light, fair, medium, tan, brown or deep. `hair`: black, brown, auburn, blonde, red or grey. `style`: short, long, bun or curly. `color`: their shirt colour.
+- `order`: lower numbers show first.
+
+Commit the change and the page updates within a couple of minutes. Messages to a team member are prepared as an email to them, with a copy to the owner.
 
 ## Running it
 
@@ -40,6 +67,6 @@ To put it online, enable **GitHub Pages** in this repository's settings (Deploy 
 
 - Outside Claude, the catalog loads from `sites.json`. The built-in admin page (add, edit and delete sites) only works in the Claude-hosted version, which saves the catalog online. Here, edit `sites.json` instead.
 - Checkout and the forms inside the demos are for show. Connect a payment provider (Stripe, Lemon Squeezy) before selling.
-- Custom website requests are prepared as an email to harleyloft47@gmail.com for the visitor to send.
+- Custom website requests are prepared as an email for the visitor to send: to the builder they picked (with a copy to harleyloft47@gmail.com), or to harleyloft47@gmail.com if they leave it to whoever's available.
 
 Illustrations are original artwork made for this project.

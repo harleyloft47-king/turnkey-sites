@@ -1,0 +1,20 @@
+[
+  {
+    "id": "harley",
+    "name": "Harley",
+    "role": "Founder & lead builder",
+    "email": "harleyloft47@gmail.com",
+    "bio": "I started Turnkey to get small businesses online fast with sites that look custom-built. I handle setup, design tweaks and launch.",
+    "skills": [
+      "Design",
+      "Setup",
+      "Launch",
+      "Custom builds"
+    ],
+    "skin": "medium",
+    "hair": "brown",
+    "style": "short",
+    "color": "#2F4BFF",
+    "order": 1
+  }
+]

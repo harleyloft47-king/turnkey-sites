@@ -324,6 +324,14 @@ textarea.s-in{min-height:100px}
 @media(max-width:900px){#custgrid{grid-template-columns:minmax(0,1fr)!important}}
 @media(max-width:600px){.cfs{grid-template-columns:minmax(0,1fr)}nav.main .btn{padding:0 14px!important}}
 .wrap.band{padding-inline:max(4vw,16px)}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:28px}
+.tcard{background:var(--card);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
+.tav{position:relative;overflow:hidden}
+.tbody{padding:22px 24px 26px;display:flex;flex-direction:column;flex:1}.tbody h2{font-size:26px}
+.tcard .chip{background:var(--bg)}
+.trole{margin:4px 0 0;color:var(--blue);font-weight:600}.tbio{margin:12px 0 0;color:var(--mute)}
+.tacts{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;padding-top:18px}
+#tmForm{display:grid;gap:14px;margin-top:18px}#tmForm label{display:grid;gap:6px;font-size:14px;font-weight:600}
 </style>
 </head>
 <body>
@@ -334,6 +342,7 @@ textarea.s-in{min-height:100px}
     <a href="#catalog">Browse sites</a>
     <a class="hide-sm" href="#how">How it works</a>
     <a class="hide-sm" href="#faq">FAQ</a>
+    <a href="#team">Our team</a>
     <a class="btn" href="#custom" style="min-height:44px;padding:0 18px">Custom website</a>
     <a class="btn dark" href="#catalog" style="min-height:44px;padding:0 18px">Find your site</a>
   </nav>
@@ -352,7 +361,7 @@ textarea.s-in{min-height:100px}
 <script>
 {
 const FONTS={serif:"'Fraunces',serif",elegant:"'DM Serif Display',serif",sans:"'Space Grotesk',sans-serif"};
-const RESERVED=['custom','home','top','catalog','how','faq','admin','settings','sidebar','customize','upgrade','downloads'];
+const RESERVED=['team','custom','home','top','catalog','how','faq','admin','settings','sidebar','customize','upgrade','downloads'];
 const HERO=[
  {id:'harbor',name:'Harbor',bg:'#1F3A2E',ink:'#F5EFE3',acc:'#D9A441',font:FONTS.serif,head:'Seasonal plates, served by the water.',cta:'Book a table',pages:['Home','Menu','About','Reservations']},
  {id:'bloom',name:'Bloom',bg:'#FBE9E1',ink:'#3B1F2B',acc:'#C9705A',font:FONTS.elegant,head:'Hair, skin and a little calm.',cta:'Book now',pages:['Home','Services','Team','Gallery']}
@@ -1443,7 +1452,7 @@ function customPage(){
     <div>
       <h2 style="font-size:30px">How it works</h2>
       <ol class="csteps"><li><strong>Tell me what you need</strong><span>Fill in the form. It takes about two minutes.</span></li><li><strong>Get a plan and a quote</strong><span>I’ll reply with ideas, a fixed price and a timeline.</span></li><li><strong>Design and build</strong><span>You see the design first, then I build it and you review.</span></li><li><strong>Launch</strong><span>I connect your domain and hand over a site you own.</span></li></ol>
-      <div class="perk" style="margin-top:24px"><h3>Prefer email?</h3><p>Write to me directly at <a href="mailto:${OWNER_EMAIL}">${OWNER_EMAIL}</a></p><button class="btn sm" id="copyEmail" style="margin-top:12px">Copy email address</button></div>
+      <div class="perk" style="margin-top:24px"><h3>Prefer email?</h3><p>Write to me directly at <a href="mailto:${OWNER_EMAIL}">${OWNER_EMAIL}</a>, or <a href="#team">contact someone on our team</a>.</p><button class="btn sm" id="copyEmail" style="margin-top:12px">Copy email address</button></div>
     </div>
     <div class="panel" id="custPanel">
       <h2>Request a custom website</h2>
@@ -1455,6 +1464,7 @@ function customPage(){
           <label>Type of website<select name="type"><option>Business website</option><option>Online store</option><option>Portfolio</option><option>Booking or services site</option><option>Nonprofit or community</option><option>Something else</option></select></label>
           <label>Budget<select name="budget"><option>Not sure yet</option><option>Under $1,500</option><option>$1,500 – $3,000</option><option>$3,000 – $6,000</option><option>$6,000+</option></select></label>
           <label class="full">When do you need it?<select name="when"><option>As soon as possible</option><option>Within a month</option><option>In 1–3 months</option><option>Just exploring</option></select></label>
+          <label class="full">Who would you like to build it?<select name="builder" id="builderSel">${builderOpts(pendingBuilder)}</select></label>
           <fieldset class="full cfs"><legend>Features you’d like</legend>${feats.map(f=>`<label class="cchk"><input type="checkbox" name="feat" value="${esc(f)}"> ${esc(f)}</label>`).join('')}</fieldset>
           <label class="full">Tell me about your project *<textarea name="msg" required placeholder="What does your business do, and what should the website help with?"></textarea></label>
         </div>
@@ -1467,6 +1477,7 @@ function customPage(){
 function bindCustom(){
   const ce=$('#copyEmail');if(ce)ce.onclick=async()=>{try{await navigator.clipboard.writeText(OWNER_EMAIL);toast('Email address copied')}catch(e){toast(OWNER_EMAIL)}};
   const f=$('#custForm');if(!f)return;
+  pendingBuilder='';const bs=$('#builderSel');if(bs)bs.onchange=()=>{bs.dataset.touched='1'};
   f.onsubmit=e=>{
     e.preventDefault();
     if(!f.reportValidity())return;
@@ -1474,16 +1485,117 @@ function bindCustom(){
     const feats=fd.getAll('feat').map(String);
     const subject=`Custom website request${g('biz')?' – '+g('biz'):''}`;
     const body=`Name: ${g('name')}\nEmail: ${g('email')}\nBusiness: ${g('biz')||'-'}\nType of website: ${g('type')}\nBudget: ${g('budget')}\nTimeline: ${g('when')}\nFeatures: ${feats.join(', ')||'-'}\n\nProject:\n${g('msg')}`;
-    const href=`mailto:${OWNER_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const bm=TEAM.find(m=>m.id===g('builder'));const to=bm&&bm.email?bm.email:OWNER_EMAIL,cc=to!==OWNER_EMAIL?OWNER_EMAIL:'';
+    const href=`mailto:${to}?${cc?'cc='+encodeURIComponent(cc)+'&':''}subject=${encodeURIComponent(subject)}&body=${encodeURIComponent((bm?'Builder requested: '+bm.name+'\n':'')+body)}`;
     $('#custPanel').innerHTML=`<h2>Your request is ready to send</h2>
-      <p class="note" style="margin-top:8px">Your message hasn’t been sent yet. Open it in your email app and press send, or copy it and email it to <strong>${OWNER_EMAIL}</strong>.</p>
+      <p class="note" style="margin-top:8px">Your message hasn’t been sent yet. Open it in your email app and press send, or copy it and email it to <strong>${esc(to)}</strong>.</p>
       <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:18px"><a class="btn primary" href="${esc(href)}">Open in my email app</a><button class="btn" id="copyMsg">Copy message</button></div>
-      <label style="display:grid;gap:6px;font-size:14px;font-weight:600;margin-top:18px">Your message<textarea id="custMsg" readonly style="font:15px/1.5 Inter,sans-serif;min-height:220px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)">${esc('To: '+OWNER_EMAIL+'\nSubject: '+subject+'\n\n'+body)}</textarea></label>
+      <label style="display:grid;gap:6px;font-size:14px;font-weight:600;margin-top:18px">Your message<textarea id="custMsg" readonly style="font:15px/1.5 Inter,sans-serif;min-height:220px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)">${esc('To: '+to+(cc?'\nCc: '+cc:'')+'\nSubject: '+subject+'\n\n'+(bm?'Builder requested: '+bm.name+'\n':'')+body)}</textarea></label>
       <button class="btn sm" id="editReq" style="margin-top:14px">Edit my request</button>`;
     $('#copyMsg').onclick=async()=>{try{await navigator.clipboard.writeText($('#custMsg').value);toast('Message copied')}catch(x){$('#custMsg').select();toast('Select and copy the message')}};
     $('#editReq').onclick=()=>{current='';view()};
   };
 }
+
+/* ---------- team ---------- */
+let TEAM=[],teamStatus='loading',teamEditing=null,teamConfirm=null,pendingBuilder='';
+const SKINS={light:'#F1C7A5',fair:'#E9C39E',medium:'#D9A07A',tan:'#C98B5E',brown:'#8A5534',deep:'#6B4430'};
+const HAIRS={black:'#1E1A17',brown:'#5A3A26',auburn:'#8A4A2A',blonde:'#C9A15A',red:'#B5542C',grey:'#9A9A9A'};
+const STYLES=['short','long','bun','curly'];
+const okEmail=e=>/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(e);
+function normMember(d){
+  if(!/^[a-z0-9-]{1,40}$/.test(d.id))return null;const x=d.data()||{};
+  const email=str(x.email,120);
+  return {id:d.id,name:str(x.name,60)||'Team member',role:str(x.role,60),bio:str(x.bio,400),email:okEmail(email)?email:'',
+    skills:(Array.isArray(x.skills)?x.skills:[]).map(v=>str(v,30)).filter(Boolean).slice(0,6),
+    skin:SKINS[x.skin]?x.skin:'medium',hair:HAIRS[x.hair]?x.hair:'brown',style:STYLES.includes(x.style)?x.style:'short',
+    color:hex(x.color,'#2F4BFF'),order:num(x.order,0)};
+}
+const sortTeam=a=>a.sort((p,q)=>p.order-q.order||p.name.localeCompare(q.name));
+const first=n=>String(n).split(' ')[0];
+function avatar(m,h){return `<div class="tav" style="height:${h||240}px">${svgw(face(200,130,SKINS[m.skin],HAIRS[m.hair],m.style,m.color),tint(m.color,82))}</div>`}
+function teamPage(){
+  const body=teamStatus==='loading'?'<div class="empty">Loading the team…</div>':!TEAM.length?`<div class="empty">The team page is being set up. In the meantime, email <a href="mailto:${OWNER_EMAIL}">${OWNER_EMAIL}</a>.</div>`:
+  `<div class="tgrid">${TEAM.map(m=>`<article class="tcard">${avatar(m)}<div class="tbody"><h2>${esc(m.name)}</h2>${m.role?`<p class="trole">${esc(m.role)}</p>`:''}${m.bio?`<p class="tbio">${esc(m.bio)}</p>`:''}${m.skills.length?`<div class="chips" style="margin-top:12px">${m.skills.map(s=>`<span class="chip">${esc(s)}</span>`).join('')}</div>`:''}
+    <div class="tacts"><button class="btn primary" data-contact="${m.id}">Contact ${esc(first(m.name))}</button><button class="btn" data-build="${m.id}">Have ${esc(first(m.name))} build my site</button></div>${m.email?`<p class="note" style="margin-top:10px">${esc(m.email)}</p>`:''}</div></article>`).join('')}</div>`;
+  return `<section class="custhero"><div class="wrap"><p class="kicker" style="color:#7CF5C4">Our team</p><h1>Meet the people who build your site.</h1><p class="lede">Every Turnkey site is set up and launched by one of our builders. Pick who you’d like to work with and get in touch directly.</p></div></section>
+  <section class="wrap band">${body}</section>`;
+}
+function contactMember(m){
+  $('#coBody').innerHTML=`<div class="row"><h2 id="coTitle" style="font-size:26px">Contact ${esc(m.name)}</h2><button class="x" data-close aria-label="Close">×</button></div>
+  <form id="tmForm"><label>Your name<input name="name" required autocomplete="name"></label><label>Your email<input name="email" type="email" required autocomplete="email"></label>
+  <label>Message<textarea name="msg" required placeholder="Hi ${esc(first(m.name))}, I’m interested in…"></textarea></label>
+  <button class="btn primary" type="submit">Prepare my message</button></form>`;
+  open('#checkoutBox');
+  $('#tmForm').onsubmit=e=>{e.preventDefault();const f=e.target;if(!f.reportValidity())return;const fd=new FormData(f),g=k=>String(fd.get(k)||'').trim();
+    const to=m.email||OWNER_EMAIL,cc=m.email&&m.email!==OWNER_EMAIL?OWNER_EMAIL:'';
+    const subject=`Website question for ${m.name}`,body=`${g('msg')}\n\n${g('name')}\n${g('email')}`;
+    const href=`mailto:${to}?${cc?'cc='+encodeURIComponent(cc)+'&':''}subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    $('#coBody').innerHTML=`<div class="row"><h2 id="coTitle" style="font-size:26px">Your message is ready</h2><button class="x" data-close aria-label="Close">×</button></div>
+    <p class="note" style="margin-top:8px">It hasn’t been sent yet. Open it in your email app and press send, or copy it and email it to <strong>${esc(to)}</strong>.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px"><a class="btn primary" href="${esc(href)}">Open in my email app</a><button class="btn" id="tmCopy">Copy message</button></div>
+    <textarea id="tmMsg" readonly style="width:100%;margin-top:14px;font:15px/1.5 Inter,sans-serif;min-height:160px;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)">${esc('To: '+to+(cc?'\nCc: '+cc:'')+'\nSubject: '+subject+'\n\n'+body)}</textarea>`;
+    $('#tmCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#tmMsg').value);toast('Message copied')}catch(x){$('#tmMsg').select();toast('Select and copy the message')}};
+  };
+}
+function bindTeam(){
+  const v=$('#view');
+  v.querySelectorAll('[data-contact]').forEach(b=>b.onclick=()=>{const m=TEAM.find(x=>x.id===b.dataset.contact);if(m)contactMember(m)});
+  v.querySelectorAll('[data-build]').forEach(b=>b.onclick=()=>{pendingBuilder=b.dataset.build;location.hash='custom'});
+}
+/* team admin */
+const tblank={name:'',role:'Website builder',email:'',bio:'',skills:'Design, Setup, Launch',skin:'medium',hair:'brown',style:'short',color:'#2F4BFF'};
+function teamListHTML(){
+  if(!TEAM.length)return '<p class="note" style="margin-top:14px">No one on the team yet. Add yourself first.</p>';
+  return `<ul class="sitelist">${TEAM.map(m=>`<li><div class="who"><span class="sw" style="position:relative;overflow:hidden;width:44px;height:44px">${svgw(face(200,130,SKINS[m.skin],HAIRS[m.hair],m.style,m.color),tint(m.color,82))}</span><div><strong>${esc(m.name)}</strong><small>${esc(m.role||'')} · ${esc(m.email||'no email')}</small></div></div>
+  <div class="acts"><button class="btn sm" data-tedit="${m.id}">Edit</button><button class="btn sm danger" data-tdel="${m.id}">Remove</button></div>
+  ${teamConfirm===m.id?`<div class="confirm" role="alert"><span>Remove <strong>${esc(m.name)}</strong> from the team page? This can’t be undone.</span><button class="btn sm danger solid" data-tyes="${m.id}">Yes, remove</button><button class="btn sm" data-tno>Cancel</button></div>`:''}</li>`).join('')}</ul>`;
+}
+function teamAdmin(){
+  const e=teamEditing?TEAM.find(m=>m.id===teamEditing):null;
+  const v=e?{...e,skills:e.skills.join(', ')}:tblank;
+  const opts=(obj,sel)=>Object.keys(obj).map(k=>`<option value="${k}" ${k===sel?'selected':''}>${k[0].toUpperCase()+k.slice(1)}</option>`).join('');
+  return `<section class="wrap" style="padding-bottom:80px" id="teamAdmin"><h1 style="font-size:clamp(28px,3.5vw,38px);margin-bottom:20px">Team</h1><div class="adm" style="padding-bottom:0">
+  <div class="panel"><h2>${e?'Edit '+esc(e.name):'Add a team member'}</h2>
+    <form id="teamForm" novalidate><div class="fgrid">
+      <label>Name *<input name="name" maxlength="60" required value="${esc(v.name)}"></label>
+      <label>Role<input name="role" maxlength="60" value="${esc(v.role)}"></label>
+      <label class="full">Email * <input name="email" type="email" maxlength="120" required value="${esc(v.email)}"></label>
+      <label class="full">Short bio<textarea name="bio" maxlength="400">${esc(v.bio)}</textarea></label>
+      <label class="full">Skills (comma separated)<input name="skills" value="${esc(v.skills)}"></label>
+      <label>Skin tone<select name="skin">${opts(SKINS,v.skin)}</select></label>
+      <label>Hair colour<select name="hair">${opts(HAIRS,v.hair)}</select></label>
+      <label>Hair style<select name="style">${STYLES.map(s=>`<option ${s===v.style?'selected':''}>${s}</option>`).join('')}</select></label>
+      <label>Shirt colour<input name="color" type="color" value="${esc(v.color)}"></label>
+    </div><p class="err" id="teamErr" hidden></p>
+    <div style="display:flex;flex-wrap:wrap;gap:10px"><button class="btn primary" type="submit" id="teamSave">${e?'Save changes':'Add to team'}</button>${e?'<button class="btn" type="button" id="teamCancel">Cancel</button>':''}</div></form></div>
+  <div style="display:grid;gap:24px"><div class="panel"><h2>Portrait preview</h2><div id="teamPv" style="margin-top:14px;border-radius:14px;overflow:hidden"></div></div>
+  <div class="panel"><h2>On the team <span class="note" style="font:500 16px Inter">(${TEAM.length})</span></h2><div id="teamList">${teamListHTML()}</div></div></div></div></section>`;
+}
+function bindTeamAdmin(){
+  const f=$('#teamForm');if(!f)return;
+  const vals=()=>{const g=n=>f.elements[n].value;return {name:g('name').trim(),role:g('role').trim(),email:g('email').trim(),bio:g('bio').trim(),skills:g('skills').split(',').map(s=>s.trim()).filter(Boolean).slice(0,6),skin:g('skin'),hair:g('hair'),style:g('style'),color:hex(g('color'),'#2F4BFF')}};
+  const pv=()=>{const x=vals();$('#teamPv').innerHTML=avatar({...x,skin:SKINS[x.skin]?x.skin:'medium',hair:HAIRS[x.hair]?x.hair:'brown'},220)};pv();f.oninput=pv;f.onchange=pv;
+  const c=$('#teamCancel');if(c)c.onclick=()=>{teamEditing=null;current='';view()};
+  f.onsubmit=async ev=>{ev.preventDefault();const x=vals(),err=$('#teamErr');
+    if(!x.name||!okEmail(x.email)){err.textContent='Please add a name and a valid email address.';err.hidden=false;return}err.hidden=true;
+    const prev=teamEditing&&TEAM.find(m=>m.id===teamEditing);
+    let id=teamEditing;if(!id){let b=slug(x.name)||'member',i=2;id=b;while(TEAM.some(m=>m.id===id))id=b+'-'+i++}
+    const b=$('#teamSave');b.disabled=true;b.textContent='Saving…';
+    try{await db.collection('team').doc(id).set({...x,order:prev?prev.order:Date.now()});toast(prev?'Changes saved':'Added to the team');teamEditing=null;current='';view();const ta=$('#teamAdmin');if(ta)ta.scrollIntoView()}
+    catch(e2){b.disabled=false;b.textContent=prev?'Save changes':'Add to team';err.textContent='Couldn’t save. Check your connection and try again.';err.hidden=false}};
+  const L=$('#teamList');L.onclick=async ev=>{const t=ev.target.closest('button');if(!t)return;
+    if(t.dataset.tedit){teamEditing=t.dataset.tedit;teamConfirm=null;current='';view();$('#teamAdmin').scrollIntoView();return}
+    if(t.dataset.tdel){teamConfirm=t.dataset.tdel;L.innerHTML=teamListHTML();return}
+    if('tno' in t.dataset){teamConfirm=null;L.innerHTML=teamListHTML();return}
+    if(t.dataset.tyes){t.disabled=true;try{await db.collection('team').doc(t.dataset.tyes).delete();teamConfirm=null;toast('Removed from the team')}catch(e3){t.disabled=false;toast('Couldn’t remove. Try again.')}}};
+}
+function onTeam(){
+  if(current==='team'){$('#view').innerHTML=teamPage();bindTeam()}
+  else if(current==='admin'){const L=$('#teamList');if(L&&!(teamEditing&&!TEAM.some(m=>m.id===teamEditing)))L.innerHTML=teamListHTML();else if(L){teamEditing=null;current='';view()}}
+  else if(current==='custom'){const s=$('#builderSel');if(s&&!s.dataset.touched){const v0=s.value;s.innerHTML=builderOpts(v0)}}
+}
+function builderOpts(sel){return `<option value="">Whoever’s available</option>${TEAM.map(m=>`<option value="${m.id}" ${m.id===sel?'selected':''}>${esc(m.name)}${m.role?' – '+esc(m.role):''}</option>`).join('')}`}
 
 /* ---------- routing ---------- */
 let current='';
@@ -1491,8 +1603,9 @@ function view(){
   const id=location.hash.slice(1);const v=$('#view');
   if(id.startsWith('demo-')){const s=SITES.find(x=>x.id===id.slice(5));if(s){document.body.classList.add('demo-mode');current='demo:'+s.id;v.innerHTML=demo(s);bindDemo(s);document.title=s.name+' demo · Turnkey Sites';window.scrollTo(0,0);return}}
   document.body.classList.remove('demo-mode');v.onclick=v.oninput=v.onsubmit=null;
+  if(id==='team'){document.body.classList.remove('demo-mode');current='team';v.innerHTML=teamPage();bindTeam();document.title='Our team · Turnkey Sites';window.scrollTo(0,0);return}
   if(id==='custom'){document.body.classList.remove('demo-mode');current='custom';v.innerHTML=customPage();bindCustom();document.title='Custom websites · Turnkey Sites';window.scrollTo(0,0);return}
-  if(id==='admin'){current='admin';v.innerHTML=admin();bindAdmin();bindList();document.title='Admin · Turnkey Sites';return}
+  if(id==='admin'){current='admin';v.innerHTML=admin()+(canEdit&&db&&status==='ready'?teamAdmin():'');bindAdmin();bindList();bindTeamAdmin();document.title='Admin · Turnkey Sites';return}
   const s=SITES.find(x=>x.id===id);
   if(s){const same=current==='site:'+id;const y=window.scrollY;current='site:'+id;v.innerHTML=listing(s);document.title=s.name+' · Turnkey Sites';window.scrollTo(0,same?y:0);bindListing(s);return}
   if(id&&!['home','top','catalog','how','faq'].includes(id)&&(status==='loading'||status==='slow')){current='wait';v.innerHTML='<section class="wrap band"><div class="empty">Loading…</div></section>';return}
@@ -1546,13 +1659,15 @@ view();
 
 (async()=>{
   const loadLocal=async()=>{try{const r=await fetch('sites.json',{cache:'no-store'});if(!r.ok)return false;const arr=await r.json();if(!Array.isArray(arr))return false;SITES=arr.map(x=>norm({id:String(x.id||''),data:()=>x})).filter(Boolean).sort((a,b)=>b.order-a.order||a.name.localeCompare(b.name));status='ready';onData();return true}catch(e){return false}};
+  const loadTeam=async()=>{try{const r=await fetch('team.json',{cache:'no-store'});const arr=r.ok?await r.json():[];TEAM=sortTeam((Array.isArray(arr)?arr:[]).map(x=>normMember({id:String(x.id||''),data:()=>x})).filter(Boolean))}catch(e){TEAM=[]}teamStatus='ready';onTeam()};
   const use=window.claude&&window.claude.use;
-  if(!use){if(!(await loadLocal())){status='nodb';onData()}return}
+  if(!use){loadTeam();if(!(await loadLocal())){status='nodb';onData()}return}
   try{db=await window.claude.use('db')}catch(e){db=null}
   let user=null;try{user=await window.claude.use('user')}catch(e){}
   try{canEdit=!!(user&&await user.canEdit())}catch(e){canEdit=false}
   const al=$('#adminLink');if(al)al.hidden=!canEdit;
-  if(!db){if(!(await loadLocal())){status='nodb';onData()}return}
+  if(!db){loadTeam();if(!(await loadLocal())){status='nodb';onData()}return}
+  db.collection('team').onSnapshot(snap=>{TEAM=sortTeam(snap.docs.map(normMember).filter(Boolean));teamStatus='ready';onTeam()},()=>{loadTeam()});
   const timer=setTimeout(()=>{if(status==='loading'){status='slow';onData()}},10000);
   db.collection('sites').onSnapshot(snap=>{
     if(!snap.metadata.fromCache)clearTimeout(timer);
