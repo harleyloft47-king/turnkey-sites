@@ -16,6 +16,11 @@ Turnkey is a storefront for ready-made small-business websites. Visitors browse 
 | Tidy | Landscapers and cleaners | Before/after slider, service area checker, quote form |
 | Roam | Food trucks and coffee carts | This-week locations, order-ahead cart, catering form |
 | Gather | Churches and nonprofits | Events with RSVP, online giving, volunteer sign-up |
+| Torque | Auto repair shops | Priced service menu, service booking, reviews |
+| Counsel | Law firms | Practice areas, attorney profiles, legal guides, free consultation booking |
+| Paws | Pet groomers and vets | Services, pet gallery, team, booking by pet type |
+| Stay | B&Bs and inns | Rooms with nightly rates, gallery, local guide, direct booking |
+| Mentor | Coaches and consultants | Coaching packages, testimonials, blog, free call booking |
 
 The demos also include Harbor (restaurants), Bloom (salons), Ledger (accountants), Frame (photographers), Stride (gyms) and Hearth (bakeries). Add them to `sites.json` to list them.
 
