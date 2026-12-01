@@ -367,6 +367,12 @@ body.c-sharp .card,body.c-sharp .perk,body.c-sharp .panel,body.c-sharp .tcard,bo
 #wordsForm label{display:grid;gap:5px;font-size:13px;font-weight:600}#wordsForm input,#wordsForm textarea{font:15px Inter,sans-serif;min-height:42px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);width:100%}
 .erow{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:10px}.erow>label{flex:1 1 160px}.erow>label.ewide{flex:3 1 260px}.egroup{background:var(--bg);border-radius:12px;padding:12px;margin:12px 0}
 .esave{display:flex;flex-wrap:wrap;gap:10px;position:sticky;bottom:0;background:var(--card);padding:14px 0 4px}
+.pthumb{display:block;position:relative;width:100%;padding:0;border:3px solid transparent;background:none;cursor:pointer;border-radius:12px;overflow:hidden}
+.pthumb:hover{border-color:var(--line)}.pslot.picked .pthumb{border-color:var(--blue)}
+.pslot.drop{outline:3px dashed var(--blue);outline-offset:2px}
+.phint{position:absolute;left:8px;right:8px;bottom:8px;background:var(--blue);color:var(--blueInk);font:600 13px Inter,sans-serif;padding:6px 10px;border-radius:999px;text-align:center}
+kbd{font:600 12px Inter,sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 5px;background:var(--card)}
+#tPhotoPaste[aria-pressed=true]{border-color:var(--blue);color:var(--blue)}
 </style>
 </head>
 <body>
@@ -1770,7 +1776,7 @@ function teamAdmin(){
       <label class="full">Email * <input name="email" type="email" maxlength="120" required value="${esc(v.email)}"></label>
       <label class="full">Short bio<textarea name="bio" maxlength="400">${esc(v.bio)}</textarea></label>
       <label class="full">Skills (comma separated)<input name="skills" value="${esc(v.skills)}"></label>
-      <div class="full tphotofield"><span class="tlab">Photo</span>${assetsNS?`<div class="tphotorow"><label class="btn sm" style="cursor:pointer">${e&&photoSrc(e)?'Replace photo':'Upload a photo'}<input type="file" id="tPhoto" accept="image/*" class="vh"></label><button type="button" class="btn sm" id="tPhotoRm" ${e&&photoSrc(e)?'':'hidden'}>Remove photo</button></div><small class="note">JPG or PNG. It’s cropped to fit the card, so a head-and-shoulders shot works best. Without a photo, the illustrated portrait below is used.</small>`:'<small class="note">Photo uploads are only available to the shop owner on the Claude version of this page.</small>'}</div>
+      <div class="full tphotofield"><span class="tlab">Photo</span>${assetsNS?`<div class="tphotorow"><label class="btn sm" style="cursor:pointer">${e&&photoSrc(e)?'Replace photo':'Upload a photo'}<input type="file" id="tPhoto" accept="image/*" class="vh"></label><button type="button" class="btn sm" id="tPhotoPaste">Paste a photo</button><button type="button" class="btn sm" id="tPhotoRm" ${e&&photoSrc(e)?'':'hidden'}>Remove photo</button></div><small class="note">JPG or PNG. It’s cropped to fit the card, so a head-and-shoulders shot works best. Without a photo, the illustrated portrait below is used.</small>`:'<small class="note">Photo uploads are only available to the shop owner on the Claude version of this page.</small>'}</div>
       <label>Skin tone<select name="skin">${opts(SKINS,v.skin)}</select></label>
       <label>Hair colour<select name="hair">${opts(HAIRS,v.hair)}</select></label>
       <label>Hair style<select name="style">${STYLES.map(s=>`<option ${s===v.style?'selected':''}>${s}</option>`).join('')}</select></label>
@@ -1787,10 +1793,13 @@ function bindTeamAdmin(){
   let photo={blob:null,url:'',removed:false,keepId:cur?cur.photoId:'',keepPath:cur?cur.photoPath:''};
   const pv=()=>{const x=vals();const prev=photo.url||(!photo.removed&&(photo.keepId?'/_blob/'+photo.keepId:photo.keepPath))||'';$('#teamPv').innerHTML=avatar({...x,skin:SKINS[x.skin]?x.skin:'medium',hair:HAIRS[x.hair]?x.hair:'brown',_preview:prev},220)};pv();f.oninput=pv;f.onchange=pv;
   const fi=$('#tPhoto'),rm=$('#tPhotoRm'),err0=$('#teamErr');
-  if(fi)fi.onchange=async()=>{const file=fi.files&&fi.files[0];if(!file)return;
+  const setPhoto=async file=>{
     if(!/^image\//.test(file.type)){err0.textContent='Please choose an image file (JPG or PNG).';err0.hidden=false;return}
     try{const b=await shrinkImage(file);if(photo.url)URL.revokeObjectURL(photo.url);photo.blob=b;photo.url=URL.createObjectURL(b);photo.removed=false;rm.hidden=false;err0.hidden=true;pv()}
     catch(x){err0.textContent='That image couldn’t be read. Try a different JPG or PNG.';err0.hidden=false}};
+  window.__teamPhoto=f2=>{window.__teamArmed=false;const pb=$('#tPhotoPaste');if(pb){pb.textContent='Paste a photo';pb.setAttribute('aria-pressed','false')}setPhoto(f2)};window.__teamArmed=false;
+  if(fi)fi.onchange=()=>{const file=fi.files&&fi.files[0];if(file)setPhoto(file)};
+  const pb=$('#tPhotoPaste');if(pb){pb.setAttribute('aria-pressed','false');pb.onclick=()=>{window.__teamArmed=!window.__teamArmed;pb.textContent=window.__teamArmed?'Now press Ctrl+V or ⌘V':'Paste a photo';pb.setAttribute('aria-pressed',String(window.__teamArmed))}}
   if(rm)rm.onclick=()=>{if(photo.url)URL.revokeObjectURL(photo.url);photo={blob:null,url:'',removed:true,keepId:'',keepPath:''};rm.hidden=true;if(fi)fi.value='';pv()};
   const c=$('#teamCancel');if(c)c.onclick=()=>{teamEditing=null;current='';view()};
   f.onsubmit=async ev=>{ev.preventDefault();const x=vals(),err=$('#teamErr');
@@ -1957,8 +1966,8 @@ function wordsUI(){
 }
 function picsUI(s){
   const can=!!assetsNS;
-  return `<div class="panel">${can?'':'<p class="err">Photo uploads are only available to the shop owner on this page.</p>'}<p class="note" style="margin-top:0">Upload a photo to replace any picture. Large photos are shrunk automatically and cropped to fit each spot. Landscape photos work best.</p>
-  <div class="pgrid">${photoSlots(s).map(([seed,label])=>{const has=!!(((CUSTOM[s.id]||{}).photos||{})[seed]);return `<div class="pslot"><div class="pthumb">${art(s,seed,'',150)}</div><p>${esc(label)}</p><div class="pacts">${can?`<label class="btn sm">${has?'Replace':'Upload photo'}<input type="file" accept="image/*" class="vh" data-up="${seed}"></label>`:''}${has&&can?`<button class="btn sm" data-reset="${seed}">Use illustration</button>`:''}</div></div>`}).join('')}</div></div>`;
+  return `<div class="panel">${can?'':'<p class="err">Photo uploads are only available to the shop owner on this page.</p>'}<p class="note" style="margin-top:0"><strong>To paste a photo:</strong> copy an image (right-click it and choose <em>Copy image</em>), click the picture you want to replace below, then press <kbd>Ctrl</kbd>+<kbd>V</kbd> (<kbd>⌘</kbd>+<kbd>V</kbd> on a Mac). You can also drag a photo onto any picture, or use Upload. Large photos are shrunk automatically and cropped to fit; landscape photos work best.</p>
+  <div class="pgrid">${photoSlots(s).map(([seed,label])=>{const has=!!(((CUSTOM[s.id]||{}).photos||{})[seed]);const picked=EDIT&&EDIT.pick===seed;return `<div class="pslot${picked?' picked':''}" data-slot="${seed}"><button type="button" class="pthumb" data-pick="${seed}" aria-pressed="${picked}" aria-label="Select ${esc(label)} to paste a photo">${art(s,seed,'',150)}${picked?'<span class="phint">Press Ctrl+V or ⌘V to paste</span>':''}</button><p>${esc(label)}</p><div class="pacts">${can?`<label class="btn sm">${has?'Replace':'Upload photo'}<input type="file" accept="image/*" class="vh" data-up="${seed}"></label>`:''}${has&&can?`<button class="btn sm" data-reset="${seed}">Use illustration</button>`:''}</div></div>`}).join('')}</div></div>`;
 }
 function editPage(s){
   return `<div class="wrap" style="padding-top:28px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end"><div><p class="kicker" style="margin:0 0 6px">Customize</p><h1 style="font-size:clamp(30px,4vw,44px)">${esc(s.name)} <span class="note" style="font:500 18px Inter">${esc(content(s).biz||'')}</span></h1></div>
@@ -1966,15 +1975,33 @@ function editPage(s){
   <div class="wrap"><div class="etabs" role="tablist"><button role="tab" aria-selected="${EDIT.tab==='pics'}" data-tab="pics">Pictures</button><button role="tab" aria-selected="${EDIT.tab==='words'}" data-tab="words">Words &amp; prices</button></div></div>
   <section class="wrap" style="padding-bottom:80px" id="editBody">${EDIT.tab==='pics'?picsUI(s):wordsUI()}</section>`;
 }
+async function slotUpload(s,seed,f){
+  if(!assetsNS){toast('Photo uploads are only available to the shop owner.');return}
+  if(!f||!/^image\//.test(f.type)){toast('That isn’t an image. Copy a JPG or PNG and try again.');return}
+  const slot=document.querySelector(`.pslot[data-slot="${seed}"]`);if(slot)slot.classList.add('busy');
+  try{const blob=await shrinkFree(f);const up=await assetsNS.upload(blob);const doc=customDoc(s.id);doc.photos[seed]=up.id;CUSTOM[s.id]={...(CUSTOM[s.id]||{}),photos:doc.photos};await saveCustom(s.id,doc);EDIT.pick=null;toast('Photo saved');const body=$('#editBody');if(body&&EDIT.tab==='pics'){body.innerHTML=picsUI(s);bindEdit(s)}}
+  catch(e){if(slot)slot.classList.remove('busy');toast('Upload failed. Try a smaller JPG or PNG.')}
+}
+const clipImage=e=>{const it=[...((e.clipboardData&&e.clipboardData.items)||[])].find(i=>i.kind==='file'&&/^image\//.test(i.type));return it?it.getAsFile():null};
+document.addEventListener('paste',e=>{
+  if(current.startsWith('edit:')&&EDIT&&EDIT.tab==='pics'){
+    const tag=(document.activeElement&&document.activeElement.tagName)||'';if(/INPUT|TEXTAREA/.test(tag))return;
+    const s=SITES.find(x=>'edit:'+x.id===current);const f=clipImage(e);
+    if(!EDIT.pick){if(f){e.preventDefault();toast('Click the picture you want to replace first, then paste.')}return}
+    e.preventDefault();if(!f){toast('No image found. Right-click a picture, choose Copy image, then paste.');return}
+    slotUpload(s,EDIT.pick,f);return}
+  if(current==='admin'&&window.__teamPhoto){const f=clipImage(e);const tf=$('#teamForm');
+    if(f&&tf&&(tf.contains(document.activeElement)||window.__teamArmed)){e.preventDefault();window.__teamPhoto(f)}
+    else if(!f&&window.__teamArmed){e.preventDefault();toast('No image found. Right-click a photo, choose Copy image, then paste.')}}
+});
 function bindEdit(s){
   const v=$('#view');
   v.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{if(EDIT.tab==='words')syncDraft();EDIT.tab=b.dataset.tab;v.innerHTML=editPage(s);bindEdit(s)});
   const body=$('#editBody');
   if(EDIT.tab==='pics'){
-    body.querySelectorAll('[data-up]').forEach(inp=>inp.onchange=async()=>{const f=inp.files&&inp.files[0];if(!f)return;if(!/^image\//.test(f.type)){toast('Please choose a JPG or PNG');return}
-      const slot=inp.closest('.pslot');slot.classList.add('busy');
-      try{const blob=await shrinkFree(f);const up=await assetsNS.upload(blob);const doc=customDoc(s.id);doc.photos[inp.dataset.up]=up.id;CUSTOM[s.id]={...(CUSTOM[s.id]||{}),photos:doc.photos};await saveCustom(s.id,doc);toast('Photo saved');body.innerHTML=picsUI(s);bindEdit(s)}
-      catch(e){slot.classList.remove('busy');toast('Upload failed. Try a smaller JPG or PNG.')}});
+    body.querySelectorAll('[data-up]').forEach(inp=>inp.onchange=()=>{const f=inp.files&&inp.files[0];if(f)slotUpload(s,inp.dataset.up,f)});
+    body.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{EDIT.pick=EDIT.pick===b.dataset.pick?null:b.dataset.pick;body.innerHTML=picsUI(s);bindEdit(s);const nb=body.querySelector(`[data-pick="${EDIT.pick||b.dataset.pick}"]`);if(nb)nb.focus()});
+    body.querySelectorAll('.pslot').forEach(sl=>{sl.ondragover=e=>{e.preventDefault();sl.classList.add('drop')};sl.ondragleave=()=>sl.classList.remove('drop');sl.ondrop=e=>{e.preventDefault();sl.classList.remove('drop');const f=[...(e.dataTransfer&&e.dataTransfer.files||[])].find(x=>/^image\//.test(x.type));if(f)slotUpload(s,sl.dataset.slot,f);else toast('Drop an image file (JPG or PNG).')}});
     body.querySelectorAll('[data-reset]').forEach(b=>b.onclick=async()=>{const doc=customDoc(s.id);delete doc.photos[b.dataset.reset];CUSTOM[s.id]={...(CUSTOM[s.id]||{}),photos:doc.photos};try{await saveCustom(s.id,doc);toast('Back to the illustration');body.innerHTML=picsUI(s);bindEdit(s)}catch(e){toast('Couldn’t save. Try again.')}});
   }else{
     const f=$('#wordsForm');
