@@ -1017,6 +1017,18 @@ window.mountSite=function(raw,cdata,photos){
   D=freshState(s.id);D.page=pick();
   onRoute=()=>{const c=content(s);document.title=(D.page?s.pages[D.page]+' · ':'')+c.biz;try{history.replaceState(null,'',D.page?'#'+slugs[D.page]:location.pathname+location.search)}catch(e){}};
   $('#view').innerHTML=demo(s);bindDemo(s);onRoute();
+  (async()=>{try{
+    const [sr,cr]=await Promise.all(['../../sites.json','../../custom.json'].map(u=>fetch(u,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)));
+    const row=Array.isArray(sr)&&sr.find(x=>x&&x.id===s.id);let changed=false;
+    if(row){for(const k of ['bg','ink','acc'])if(/^#[0-9a-f]{6}$/i.test(row[k]||'')&&row[k]!==s[k]){s[k]=row[k];changed=true}
+      for(const [k,m] of [['head',90],['cta',30],['name',60]])if(typeof row[k]==='string'&&row[k].trim()&&row[k]!==s[k]){s[k]=str(row[k],m);changed=true}
+      if(FONTS[row.font]&&row.font!==s.fontKey){s.fontKey=row.font;s.font=FONTS[row.font];changed=true}
+      document.body.style.background=s.bg}
+    const cu=cr&&cr[s.id];
+    if(cu){const ph={...((CUSTOM[s.id]||{}).photos||{})};for(const [k,v] of Object.entries(cu.photos||{}))if(/^[a-z0-9]{1,8}$/.test(k)&&typeof v==='string'&&/^photos\/[A-Za-z0-9._\/-]+\.(jpe?g|png|webp)$/i.test(v)&&!v.includes('..'))ph[k]='../../'+v;
+      CUSTOM[s.id]={photos:ph,content:cu.content&&typeof cu.content==='object'?cu.content:undefined};changed=true}
+    if(changed){redraw(s)}
+  }catch(e){}})();
   window.addEventListener('hashchange',()=>{const i=pick();if(i!==D.page){D.page=i;D.menu=false;D.art=null;D.light=null;redraw(s,true)}});
 };
 })();
