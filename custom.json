@@ -1,1 +1,34 @@
-{}
+{
+  "torque": {
+    "photos": {
+      "hero": "photos/torque/hero.jpg",
+      "o00": "photos/torque/o00.jpg",
+      "o01": "photos/torque/o01.jpg",
+      "o02": "photos/torque/o02.jpg",
+      "o10": "photos/torque/o10.jpg",
+      "o11": "photos/torque/o11.jpg",
+      "o12": "photos/torque/o12.jpg",
+      "o20": "photos/torque/o20.jpg",
+      "o21": "photos/torque/o21.jpg",
+      "story": "photos/torque/story.jpg"
+    }
+  },
+  "counsel": {
+    "photos": {
+      "hero": "photos/counsel/hero.jpg",
+      "story": "photos/counsel/story.jpg",
+      "o00": "photos/counsel/o00.jpg",
+      "o01": "photos/counsel/o01.jpg",
+      "o02": "photos/counsel/o02.jpg",
+      "o10": "photos/counsel/o10.jpg",
+      "o11": "photos/counsel/o11.jpg",
+      "o12": "photos/counsel/o12.jpg",
+      "o20": "photos/counsel/o20.jpg",
+      "o21": "photos/counsel/o21.jpg",
+      "a0": "photos/counsel/a0.jpg",
+      "a1": "photos/counsel/a1.jpg",
+      "a2": "photos/counsel/a2.jpg",
+      "a3": "photos/counsel/a3.jpg"
+    }
+  }
+}
