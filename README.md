@@ -24,6 +24,15 @@ Turnkey is a storefront for ready-made small-business websites. Visitors browse 
 
 The demos also include Harbor (restaurants), Bloom (salons), Ledger (accountants), Frame (photographers), Stride (gyms) and Hearth (bakeries). Add them to `sites.json` to list them.
 
+## Each site's own spot
+
+Every site in the shop also lives in its own folder under `sites/` as a complete, standalone website with its own address:
+
+- All sites: https://harleyloft47-king.github.io/turnkey-sites/sites/
+- Example: https://harleyloft47-king.github.io/turnkey-sites/sites/smile/
+
+Each `sites/<name>/index.html` holds that site's settings (colours, font, headline, menu) and all of its content (services, prices, team, FAQs and so on), so changing one site never touches the others. The shared `sites/engine.js` and `sites/site.css` draw the pages, pictures and features (booking, cart, gallery, calculators). Every page has its own link, such as `sites/trade/#service-areas`.
+
 ## Files
 
 - `index.html`: the whole site (shop, listings, live demos, custom-website page, admin) in one file. All illustrations are drawn in code as SVG.

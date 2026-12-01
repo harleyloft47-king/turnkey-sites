@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Torque Auto Care</title>
+<meta name="description" content="Honest repairs and maintenance for every make and model. Clear quotes before we touch a bolt, photos of what we find, and most jobs done the same day.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=Fraunces:wght@600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<main id="view"></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../engine.js"></script>
+<script>
+/* ===== Torque (Auto repair shops and mechanics) =====
+   This file is this website's own spot. Change anything below and the site updates.
+
+   SITE: the look and the page list.
+     bg, ink, acc  = background, text and button colours (hex codes)
+     font          = "sans", "serif" or "elegant"
+     head, cta     = the big headline and the main button text
+     pages         = the menu. The first page is always the home page.
+
+   CONTENT: the words, prices, people and features shown on the pages. */
+const SITE = {
+  "id": "torque",
+  "name": "Torque",
+  "niche": "Auto repair shops and mechanics",
+  "cat": "Automotive",
+  "diy": 440,
+  "done": 1290,
+  "days": 6,
+  "bg": "#F3F4F6",
+  "ink": "#1B1F24",
+  "acc": "#C8261C",
+  "font": "sans",
+  "head": "Honest repairs. Done today.",
+  "cta": "Book a service",
+  "pages": [
+    "Home",
+    "Services",
+    "Book online",
+    "Reviews",
+    "Contact"
+  ],
+  "about": "A bold, trustworthy site for auto repair shops and mechanics. A priced service menu, online service booking with drop-off or wait options, a reviews page and the team behind the tools."
+};
+
+const CONTENT = {
+  "biz": "Torque Auto Care",
+  "addr": "880 Garage Road, Your City",
+  "phone": "(555) 013-8686",
+  "hours": [
+    [
+      "Mon–Fri",
+      "7:30am – 6pm"
+    ],
+    [
+      "Sat",
+      "8am – 2pm"
+    ],
+    [
+      "Sun",
+      "Closed"
+    ]
+  ],
+  "intro": "Honest repairs and maintenance for every make and model. Clear quotes before we touch a bolt, photos of what we find, and most jobs done the same day.",
+  "highlights": [
+    [
+      "Quote before we start",
+      "You approve every job, with photos of the problem."
+    ],
+    [
+      "Same-day service",
+      "Most repairs done while you wait or by close."
+    ],
+    [
+      "12-month warranty",
+      "Parts and labour, on every repair."
+    ]
+  ],
+  "offerLabel": "Services",
+  "offer": [
+    {
+      "g": "Maintenance",
+      "items": [
+        [
+          "Oil change",
+          "Synthetic oil, filter and a 30-point check",
+          "from $69"
+        ],
+        [
+          "Tire rotation & balance",
+          "Even wear and a smoother ride",
+          "$49"
+        ],
+        [
+          "Brake service",
+          "Pads, rotors and a full brake inspection",
+          "from $189"
+        ]
+      ]
+    },
+    {
+      "g": "Repairs",
+      "items": [
+        [
+          "Engine diagnostics",
+          "Check-engine light read and explained",
+          "$89"
+        ],
+        [
+          "Suspension & steering",
+          "Shocks, struts and alignment",
+          "from $149"
+        ],
+        [
+          "A/C repair",
+          "Recharge and leak check",
+          "from $129"
+        ]
+      ]
+    },
+    {
+      "g": "Extras",
+      "items": [
+        [
+          "Pre-purchase inspection",
+          "Know what you’re buying",
+          "$129"
+        ],
+        [
+          "Interior & exterior detail",
+          "Showroom clean inside and out",
+          "from $179"
+        ]
+      ]
+    }
+  ],
+  "book": {
+    "label": "Book a service",
+    "what": "While we work",
+    "options": [
+      "I’ll drop it off",
+      "I’ll wait in the lounge",
+      "Free shuttle ride, please"
+    ],
+    "times": [
+      "7:30",
+      "8:30",
+      "9:30",
+      "10:30",
+      "11:30",
+      "1:00",
+      "2:00",
+      "3:00"
+    ]
+  },
+  "reviews": [
+    [
+      "Tom R.",
+      "Oak Park",
+      "They sent me photos of my worn brakes before doing anything. Fair price, done by lunch."
+    ],
+    [
+      "Aisha K.",
+      "Riverside",
+      "Check-engine light finally explained in plain English. No upsell."
+    ],
+    [
+      "Ben L.",
+      "Lakeview",
+      "Free shuttle to work and back. Car was ready when they said."
+    ],
+    [
+      "Rosa M.",
+      "Fairmont",
+      "Best pre-purchase inspection I’ve had. Saved me from a lemon."
+    ],
+    [
+      "Chris D.",
+      "Downtown",
+      "Quick oil change and they topped up everything else for free."
+    ],
+    [
+      "Nina P.",
+      "Hillcrest",
+      "Honest shop. They told me a repair could wait, and it could."
+    ]
+  ],
+  "team": [
+    [
+      "Mike Alvarez",
+      "Owner & master technician",
+      "Twenty-two years working on everything from compacts to trucks."
+    ],
+    [
+      "Jen Park",
+      "Service advisor",
+      "Explains every quote and keeps you updated by text."
+    ],
+    [
+      "Darnell Price",
+      "Technician",
+      "Diagnostics and electrical specialist."
+    ]
+  ],
+  "story": "Torque started as a two-bay shop with one rule: treat every car like it belongs to your mom. We still send photos of every problem we find, so you never have to take our word for it.",
+  "faq": [
+    [
+      "Do you work on all makes?",
+      "Yes, domestic, Asian and European cars, plus light trucks and hybrids."
+    ],
+    [
+      "Can I wait while you work?",
+      "Yes. Our lounge has Wi-Fi and coffee, or take our free shuttle."
+    ],
+    [
+      "Do you offer a warranty?",
+      "Every repair comes with a 12-month, 12,000-mile parts and labour warranty."
+    ]
+  ],
+  "features": [
+    [
+      "Service menu with prices",
+      "Maintenance and repairs, clearly priced."
+    ],
+    [
+      "Online service booking",
+      "Pick a time and how you’ll wait."
+    ],
+    [
+      "Reviews page",
+      "Social proof that wins new customers."
+    ],
+    [
+      "Team profiles",
+      "Put faces to the techs."
+    ],
+    [
+      "Hours and location",
+      "Big and clear on every page."
+    ],
+    [
+      "Bold, trustworthy look",
+      "Feels like a shop people trust."
+    ]
+  ]
+};
+
+mountSite(SITE, CONTENT);
+</script>
+</body>
+</html>

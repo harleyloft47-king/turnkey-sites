@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Whitmore &amp; Hale Law</title>
+<meta name="description" content="Clear, practical legal advice for families and small businesses. Your first consultation is free, and you’ll always know what things will cost before we start.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=Fraunces:wght@600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<main id="view"></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../engine.js"></script>
+<script>
+/* ===== Counsel (Law firms and attorneys) =====
+   This file is this website's own spot. Change anything below and the site updates.
+
+   SITE: the look and the page list.
+     bg, ink, acc  = background, text and button colours (hex codes)
+     font          = "sans", "serif" or "elegant"
+     head, cta     = the big headline and the main button text
+     pages         = the menu. The first page is always the home page.
+
+   CONTENT: the words, prices, people and features shown on the pages. */
+const SITE = {
+  "id": "counsel",
+  "name": "Counsel",
+  "niche": "Law firms and attorneys",
+  "cat": "Professional services",
+  "diy": 560,
+  "done": 1690,
+  "days": 7,
+  "bg": "#F5F3EF",
+  "ink": "#1C2333",
+  "acc": "#7A5C24",
+  "font": "serif",
+  "head": "Clear advice. Fair fees.",
+  "cta": "Free consultation",
+  "pages": [
+    "Home",
+    "Practice areas",
+    "Attorneys",
+    "Legal guides",
+    "Free consultation",
+    "Contact"
+  ],
+  "about": "A calm, authoritative site for law firms and solo attorneys. Practice areas with fees, attorney profiles, plain-English legal guides and free consultation booking, the page that brings in new clients."
+};
+
+const CONTENT = {
+  "biz": "Whitmore & Hale Law",
+  "addr": "1 Justice Plaza, Suite 900, Your City",
+  "phone": "(555) 010-4400",
+  "hours": [
+    [
+      "Mon–Fri",
+      "8:30am – 5:30pm"
+    ],
+    [
+      "Evenings",
+      "By appointment"
+    ],
+    [
+      "Sat–Sun",
+      "Closed"
+    ]
+  ],
+  "intro": "Clear, practical legal advice for families and small businesses. Your first consultation is free, and you’ll always know what things will cost before we start.",
+  "highlights": [
+    [
+      "Free first consultation",
+      "Thirty minutes to understand your options."
+    ],
+    [
+      "Flat fees where possible",
+      "No surprise bills."
+    ],
+    [
+      "We answer the phone",
+      "Calls and emails returned within one business day."
+    ]
+  ],
+  "offerLabel": "Practice areas",
+  "offer": [
+    {
+      "g": "Families",
+      "items": [
+        [
+          "Family law",
+          "Divorce, custody and support, handled with care",
+          "Free consult"
+        ],
+        [
+          "Wills & estates",
+          "Wills, trusts and powers of attorney",
+          "from $650"
+        ],
+        [
+          "Real estate",
+          "Closings, title and contracts",
+          "from $900"
+        ]
+      ]
+    },
+    {
+      "g": "Businesses",
+      "items": [
+        [
+          "Business formation",
+          "Choose the right structure and get set up",
+          "from $750"
+        ],
+        [
+          "Contracts",
+          "Drafting and review that protects you",
+          "from $400"
+        ],
+        [
+          "Employment law",
+          "Policies, disputes and terminations",
+          "Free consult"
+        ]
+      ]
+    },
+    {
+      "g": "Disputes",
+      "items": [
+        [
+          "Personal injury",
+          "No fee unless we win",
+          "No win, no fee"
+        ],
+        [
+          "Civil litigation",
+          "Representation in court and mediation",
+          "Free consult"
+        ]
+      ]
+    }
+  ],
+  "articles": [
+    [
+      "What to bring to your first meeting",
+      "A simple checklist so we can help you faster."
+    ],
+    [
+      "Do I need a will if I’m young?",
+      "Why a basic will matters at any age, and what it covers."
+    ],
+    [
+      "LLC or corporation?",
+      "The trade-offs for small business owners, in plain English."
+    ],
+    [
+      "What happens after a car accident",
+      "The first steps to protect yourself and your claim."
+    ]
+  ],
+  "articlesLabel": "Legal guides",
+  "book": {
+    "label": "Free consultation",
+    "what": "Topic",
+    "options": [
+      "Family law",
+      "Wills & estates",
+      "Business",
+      "Personal injury",
+      "Something else"
+    ],
+    "times": [
+      "9:00",
+      "10:00",
+      "11:00",
+      "1:00",
+      "2:00",
+      "3:00",
+      "4:00",
+      "5:30 (video)"
+    ]
+  },
+  "team": [
+    [
+      "Eleanor Whitmore",
+      "Founding partner",
+      "Family and estate law for over twenty years."
+    ],
+    [
+      "Marcus Hale",
+      "Partner",
+      "Business, contracts and employment law."
+    ],
+    [
+      "Priya Nair",
+      "Associate",
+      "Personal injury and civil litigation."
+    ]
+  ],
+  "story": "Whitmore & Hale was founded on a simple idea: legal help should be clear, fair and human. We explain your options in plain language and give you a price before any work begins.",
+  "faq": [
+    [
+      "Is the first consultation really free?",
+      "Yes. Thirty minutes, in person or by video, with no obligation."
+    ],
+    [
+      "How do your fees work?",
+      "Many services have flat fees. Otherwise, we give you a written estimate first."
+    ],
+    [
+      "Do you offer video meetings?",
+      "Yes, for consultations and most follow-up meetings."
+    ]
+  ],
+  "features": [
+    [
+      "Practice area pages",
+      "Help clients find the right service fast."
+    ],
+    [
+      "Attorney profiles",
+      "Build trust before the first call."
+    ],
+    [
+      "Free consultation booking",
+      "The top lead generator for firms."
+    ],
+    [
+      "Legal guides",
+      "Answer common questions and rank in search."
+    ],
+    [
+      "Calm, authoritative design",
+      "Serif headings and a classic palette."
+    ],
+    [
+      "Clear contact options",
+      "Phone, email and office hours everywhere."
+    ]
+  ]
+};
+
+mountSite(SITE, CONTENT);
+</script>
+</body>
+</html>

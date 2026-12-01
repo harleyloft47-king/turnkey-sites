@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Haven Counseling</title>
+<meta name="description" content="A calm, private space to talk. Individual, couples and family therapy, in person or online, with licensed therapists who listen first.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=Fraunces:wght@600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<main id="view"></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../engine.js"></script>
+<script>
+/* ===== Haven (Therapists and counselors) =====
+   This file is this website's own spot. Change anything below and the site updates.
+
+   SITE: the look and the page list.
+     bg, ink, acc  = background, text and button colours (hex codes)
+     font          = "sans", "serif" or "elegant"
+     head, cta     = the big headline and the main button text
+     pages         = the menu. The first page is always the home page.
+
+   CONTENT: the words, prices, people and features shown on the pages. */
+const SITE = {
+  "id": "haven",
+  "about": "A calm, private site for therapists and counseling practices. Specialties, clear fees with an insurance checker, therapist profiles and a gentle free-consult booking page.",
+  "acc": "#5A7D60",
+  "bg": "#F1F4EF",
+  "cat": "Health",
+  "cta": "Book a free consult",
+  "days": 5,
+  "diy": 380,
+  "done": 1150,
+  "font": "serif",
+  "head": "A calm place to talk.",
+  "ink": "#2E3B34",
+  "name": "Haven",
+  "niche": "Therapists and counselors",
+  "pages": [
+    "Home",
+    "Specialties",
+    "Approach",
+    "Fees & insurance",
+    "Book a consult"
+  ]
+};
+
+const CONTENT = {
+  "biz": "Haven Counseling",
+  "addr": "18 Linden Street, Suite 2, Your City",
+  "phone": "(555) 014-3318",
+  "hours": [
+    [
+      "Mon–Thu",
+      "9am – 8pm"
+    ],
+    [
+      "Fri",
+      "9am – 3pm"
+    ],
+    [
+      "Sat–Sun",
+      "Closed"
+    ]
+  ],
+  "intro": "A calm, private space to talk. Individual, couples and family therapy, in person or online, with licensed therapists who listen first.",
+  "highlights": [
+    [
+      "Free 15-minute consult",
+      "See if we’re the right fit, no pressure."
+    ],
+    [
+      "In person or online",
+      "Sessions that work around your life."
+    ],
+    [
+      "Evening appointments",
+      "Until 8pm, Monday to Thursday."
+    ]
+  ],
+  "offerLabel": "Specialties",
+  "offer": [
+    {
+      "g": "Individuals",
+      "items": [
+        [
+          "Anxiety & stress",
+          "Practical tools and a space to slow down",
+          "50 min"
+        ],
+        [
+          "Depression",
+          "Steady support toward feeling like yourself",
+          "50 min"
+        ],
+        [
+          "Life transitions",
+          "New jobs, moves, loss and change",
+          "50 min"
+        ]
+      ]
+    },
+    {
+      "g": "Couples & families",
+      "items": [
+        [
+          "Couples therapy",
+          "Communication, conflict and reconnection",
+          "75 min"
+        ],
+        [
+          "Family sessions",
+          "Parents and teens working things out together",
+          "75 min"
+        ]
+      ]
+    },
+    {
+      "g": "Groups",
+      "items": [
+        [
+          "Mindfulness group",
+          "Six weekly sessions in a small group",
+          "90 min"
+        ]
+      ]
+    }
+  ],
+  "insurance": [
+    "Aetna",
+    "Blue Cross Blue Shield",
+    "Cigna",
+    "UnitedHealthcare",
+    "Optum",
+    "Magellan"
+  ],
+  "insNote": "Paying privately? We offer a sliding scale for those who need it. Ask during your free consult.",
+  "fees": [
+    [
+      "Free consultation (phone)",
+      "15 min",
+      "Free"
+    ],
+    [
+      "Individual session",
+      "50 min",
+      "$140"
+    ],
+    [
+      "Couples or family session",
+      "75 min",
+      "$180"
+    ],
+    [
+      "Group session",
+      "90 min",
+      "$45"
+    ]
+  ],
+  "book": {
+    "label": "Book a free consult",
+    "what": "Session type",
+    "options": [
+      "Free 15-min phone consult",
+      "Individual therapy",
+      "Couples therapy",
+      "Family session"
+    ],
+    "times": [
+      "9:00",
+      "10:00",
+      "11:00",
+      "1:00",
+      "2:00",
+      "4:00",
+      "6:00",
+      "7:00"
+    ]
+  },
+  "team": [
+    [
+      "Dr. Nadia Rahman",
+      "Psychologist & founder",
+      "Anxiety, depression and trauma care."
+    ],
+    [
+      "James Whitfield",
+      "Licensed therapist",
+      "Couples and family therapy."
+    ],
+    [
+      "Elena Ruiz",
+      "Counselor",
+      "Life transitions and young adults."
+    ]
+  ],
+  "story": "Haven was built to feel like the opposite of a clinic: warm light, comfortable chairs and enough time. Your first conversation is always free.",
+  "faq": [
+    [
+      "Is what I share private?",
+      "Yes. Sessions are confidential, with the legal limits explained at your first visit."
+    ],
+    [
+      "Do you offer online sessions?",
+      "Yes, by secure video for anyone in the state."
+    ],
+    [
+      "How long does therapy take?",
+      "It varies. Many people feel a difference within six to eight sessions."
+    ]
+  ],
+  "features": [
+    [
+      "Specialties pages",
+      "Help clients find the right kind of support."
+    ],
+    [
+      "Fees and insurance checker",
+      "Clear costs and a plan lookup."
+    ],
+    [
+      "Free consult booking",
+      "The gentlest way to take the first step."
+    ],
+    [
+      "Therapist profiles",
+      "Clients choose who feels right."
+    ],
+    [
+      "Calm, private design",
+      "Soft colours and plenty of space."
+    ],
+    [
+      "Approach page",
+      "Explain how you work, in plain words."
+    ]
+  ]
+};
+
+mountSite(SITE, CONTENT);
+</script>
+</body>
+</html>

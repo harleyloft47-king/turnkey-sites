@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vow Weddings &amp; Events</title>
+<meta name="description" content="Full-service wedding planning and a glasshouse venue for up to 150 guests. We take care of every detail so you can enjoy the day.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=Fraunces:wght@600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<main id="view"></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../engine.js"></script>
+<script>
+/* ===== Vow (Wedding planners and venues) =====
+   This file is this website's own spot. Change anything below and the site updates.
+
+   SITE: the look and the page list.
+     bg, ink, acc  = background, text and button colours (hex codes)
+     font          = "sans", "serif" or "elegant"
+     head, cta     = the big headline and the main button text
+     pages         = the menu. The first page is always the home page.
+
+   CONTENT: the words, prices, people and features shown on the pages. */
+const SITE = {
+  "id": "vow",
+  "about": "A soft, romantic site for wedding planners and venues. A filterable photo gallery, clear packages, a date availability checker and a detailed inquiry form that captures names, date, guest count and budget.",
+  "acc": "#B76E79",
+  "bg": "#FBF3F0",
+  "cat": "Events",
+  "cta": "Check our dates",
+  "days": 6,
+  "diy": 420,
+  "done": 1290,
+  "font": "elegant",
+  "head": "Your day, beautifully planned.",
+  "ink": "#4A2E35",
+  "name": "Vow",
+  "niche": "Wedding planners and venues",
+  "pages": [
+    "Home",
+    "Gallery",
+    "Packages",
+    "Check our dates",
+    "Inquire"
+  ]
+};
+
+const CONTENT = {
+  "biz": "Vow Weddings & Events",
+  "addr": "The Glasshouse, 4 Garden Road, Your City",
+  "phone": "(555) 011-9920",
+  "hours": [
+    [
+      "Tue–Fri",
+      "10am – 6pm"
+    ],
+    [
+      "Sat",
+      "Wedding days"
+    ],
+    [
+      "Sun–Mon",
+      "By appointment"
+    ]
+  ],
+  "intro": "Full-service wedding planning and a glasshouse venue for up to 150 guests. We take care of every detail so you can enjoy the day.",
+  "highlights": [
+    [
+      "One team, start to finish",
+      "Planning, venue and day-of coordination."
+    ],
+    [
+      "Glasshouse venue",
+      "Ceremony and reception in one beautiful space."
+    ],
+    [
+      "Trusted vendors",
+      "Florists, caterers and bands we know well."
+    ]
+  ],
+  "offerLabel": "Packages",
+  "plans": [
+    [
+      "Day-of coordination",
+      "$1,800",
+      "",
+      [
+        "Final-month planning",
+        "Timeline and vendor calls",
+        "Coordinator on the day"
+      ]
+    ],
+    [
+      "Partial planning",
+      "$4,500",
+      "",
+      [
+        "From 6 months out",
+        "Design and vendor selection",
+        "Two coordinators on the day"
+      ]
+    ],
+    [
+      "Full planning + venue",
+      "$12,000",
+      "from",
+      [
+        "Glasshouse venue hire",
+        "Full design and planning",
+        "Catering coordination",
+        "Team of four on the day"
+      ]
+    ]
+  ],
+  "gallery": [
+    "Ceremonies",
+    "Receptions",
+    "Details"
+  ],
+  "book": {
+    "label": "Check our dates",
+    "what": "Guest count",
+    "options": [
+      "Up to 50",
+      "50–100",
+      "100–150"
+    ],
+    "times": [
+      "Morning ceremony",
+      "Afternoon ceremony",
+      "Evening reception"
+    ]
+  },
+  "forms": {
+    "Inquire": [
+      [
+        "Partner names",
+        "names",
+        "text"
+      ],
+      [
+        "Wedding date (or season)",
+        "date",
+        "text"
+      ],
+      [
+        "Guest count",
+        "guests",
+        "select",
+        [
+          "Up to 50",
+          "50–100",
+          "100–150"
+        ]
+      ],
+      [
+        "Budget",
+        "budget",
+        "select",
+        [
+          "Under $20k",
+          "$20k–$40k",
+          "$40k+"
+        ]
+      ]
+    ]
+  },
+  "team": [
+    [
+      "Sophie Laurent",
+      "Lead planner",
+      "More than 200 weddings planned."
+    ],
+    [
+      "Daniel Brooks",
+      "Venue manager",
+      "Knows every corner of the Glasshouse."
+    ],
+    [
+      "Mia Chen",
+      "Designer",
+      "Florals, tables and lighting."
+    ]
+  ],
+  "story": "Vow began with one wedding for a friend. Ten years later we plan about thirty a year, so every couple gets our full attention.",
+  "faq": [
+    [
+      "How far ahead should we book?",
+      "Most couples book 12 to 18 months ahead. Weekdays are often available sooner."
+    ],
+    [
+      "Can we bring our own caterer?",
+      "Yes, from our list of approved caterers."
+    ],
+    [
+      "Is there a rain plan?",
+      "The Glasshouse is fully covered, so the weather never cancels the day."
+    ]
+  ],
+  "features": [
+    [
+      "Romantic photo gallery",
+      "Filter by ceremonies, receptions and details."
+    ],
+    [
+      "Packages with prices",
+      "Clear options couples can compare."
+    ],
+    [
+      "Date availability checker",
+      "Couples check a date and time slot."
+    ],
+    [
+      "Detailed inquiry form",
+      "Names, date, guest count and budget in one go."
+    ],
+    [
+      "Team profiles",
+      "Couples meet the planners."
+    ],
+    [
+      "Soft, elegant design",
+      "Blush and ivory with a script feel."
+    ]
+  ]
+};
+
+mountSite(SITE, CONTENT);
+</script>
+</body>
+</html>

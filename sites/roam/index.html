@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roam Street Kitchen</title>
+<meta name="description" content="Street food with big flavour: Korean-Mexican tacos, rice bowls and the best fries in town, served from a bright yellow truck. Find us this week, or order ahead and skip the line.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=Fraunces:wght@600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<main id="view"></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../engine.js"></script>
+<script>
+/* ===== Roam (Coffee shops and food trucks) =====
+   This file is this website's own spot. Change anything below and the site updates.
+
+   SITE: the look and the page list.
+     bg, ink, acc  = background, text and button colours (hex codes)
+     font          = "sans", "serif" or "elegant"
+     head, cta     = the big headline and the main button text
+     pages         = the menu. The first page is always the home page.
+
+   CONTENT: the words, prices, people and features shown on the pages. */
+const SITE = {
+  "id": "roam",
+  "about": "A bold, playful site for food trucks and coffee carts. A this-week location schedule with today highlighted, an order-ahead menu with cart and pickup times, and a catering inquiry form.",
+  "acc": "#E8452C",
+  "bg": "#FFF4D6",
+  "cat": "Food",
+  "cta": "Find the truck",
+  "days": 4,
+  "diy": 340,
+  "done": 990,
+  "font": "sans",
+  "head": "Big flavour. Small truck.",
+  "ink": "#2A1A3F",
+  "name": "Roam",
+  "niche": "Coffee shops and food trucks",
+  "pages": [
+    "Home",
+    "Menu",
+    "This week",
+    "Catering",
+    "About"
+  ]
+};
+
+const CONTENT = {
+  "biz": "Roam Street Kitchen",
+  "addr": "Commissary: 3 Depot Lane, Your City",
+  "phone": "(555) 018-0055",
+  "ctaKind": "week",
+  "hours": [
+    [
+      "Tue–Fri",
+      "11am – 2pm & 5pm – 8pm"
+    ],
+    [
+      "Sat",
+      "10am – 9pm"
+    ],
+    [
+      "Sun–Mon",
+      "Private events"
+    ]
+  ],
+  "intro": "Street food with big flavour: Korean-Mexican tacos, rice bowls and the best fries in town, served from a bright yellow truck. Find us this week, or order ahead and skip the line.",
+  "highlights": [
+    [
+      "Order ahead",
+      "Pre-order and pick up without waiting."
+    ],
+    [
+      "New spot every day",
+      "Check where we’ll be this week."
+    ],
+    [
+      "Catering & events",
+      "Weddings, offices and parties."
+    ]
+  ],
+  "offerLabel": "Menu",
+  "cart": true,
+  "offer": [
+    {
+      "g": "Tacos",
+      "items": [
+        [
+          "Bulgogi taco",
+          "Marinated beef, kimchi slaw, gochujang mayo",
+          "$5"
+        ],
+        [
+          "Crispy tofu taco",
+          "Sesame tofu, pickled onion, herbs",
+          "$4.50"
+        ],
+        [
+          "Spicy pork taco",
+          "Chili pork, pineapple, cilantro",
+          "$5"
+        ]
+      ]
+    },
+    {
+      "g": "Bowls",
+      "items": [
+        [
+          "Kimchi rice bowl",
+          "Rice, egg, kimchi and your choice of protein",
+          "$13"
+        ],
+        [
+          "Veggie bowl",
+          "Roasted veg, greens, sesame dressing",
+          "$12"
+        ]
+      ]
+    },
+    {
+      "g": "Sides & drinks",
+      "items": [
+        [
+          "Loaded fries",
+          "Cheese, scallion, spicy mayo",
+          "$7"
+        ],
+        [
+          "Yuzu lemonade",
+          "Fresh and fizzy",
+          "$4"
+        ]
+      ]
+    }
+  ],
+  "week": [
+    [
+      "Tue",
+      [
+        [
+          "11am – 2pm",
+          "City Hall Plaza",
+          "Lunch rush"
+        ],
+        [
+          "5pm – 8pm",
+          "Riverside Brewery",
+          "Dinner"
+        ]
+      ]
+    ],
+    [
+      "Wed",
+      [
+        [
+          "11am – 2pm",
+          "Tech Park, Building C",
+          "Lunch"
+        ],
+        [
+          "5pm – 8pm",
+          "Oak Park Library",
+          "Family night"
+        ]
+      ]
+    ],
+    [
+      "Thu",
+      [
+        [
+          "11am – 2pm",
+          "Harbor Market",
+          "Lunch"
+        ],
+        [
+          "5pm – 9pm",
+          "Night Market, Depot Lane",
+          "Live music"
+        ]
+      ]
+    ],
+    [
+      "Fri",
+      [
+        [
+          "11am – 2pm",
+          "University Quad",
+          "Lunch"
+        ],
+        [
+          "5pm – 9pm",
+          "Lakeview Pier",
+          "Sunset service"
+        ]
+      ]
+    ],
+    [
+      "Sat",
+      [
+        [
+          "10am – 3pm",
+          "Farmers Market",
+          "Brunch tacos"
+        ],
+        [
+          "5pm – 9pm",
+          "Fairmont Park",
+          "Movie night"
+        ]
+      ]
+    ],
+    [
+      "Sun",
+      [
+        [
+          "All day",
+          "Private event",
+          "Booked"
+        ]
+      ]
+    ],
+    [
+      "Mon",
+      [
+        [
+          "Closed",
+          "Day off",
+          "See you Tuesday"
+        ]
+      ]
+    ]
+  ],
+  "forms": {
+    "Catering": [
+      [
+        "Event date",
+        "date",
+        "date"
+      ],
+      [
+        "Guest count",
+        "guests",
+        "select",
+        [
+          "25–50",
+          "50–100",
+          "100–200",
+          "200+"
+        ]
+      ],
+      [
+        "Event type",
+        "type",
+        "select",
+        [
+          "Wedding",
+          "Office lunch",
+          "Birthday or party",
+          "Festival",
+          "Other"
+        ]
+      ]
+    ]
+  },
+  "team": [
+    [
+      "Jae Kim",
+      "Chef & owner",
+      "Grew up between Seoul and LA, cooks like it."
+    ],
+    [
+      "Rosa Diaz",
+      "Truck manager",
+      "Runs the window and the playlist."
+    ]
+  ],
+  "story": "Roam started at a single farmers market stall. The truck came two years later, and the line hasn’t gone away since.",
+  "faq": [
+    [
+      "Do you have vegetarian options?",
+      "Yes, the tofu taco and veggie bowl, and most dishes can be made vegetarian."
+    ],
+    [
+      "How do I book the truck?",
+      "Fill in the catering form and we’ll reply within a day."
+    ],
+    [
+      "Do you take cards?",
+      "Cards and phone payments only, no cash."
+    ]
+  ],
+  "features": [
+    [
+      "This week’s locations",
+      "Day tabs show where the truck is."
+    ],
+    [
+      "Order-ahead menu",
+      "Cart and pickup time built in."
+    ],
+    [
+      "Catering inquiries",
+      "A big revenue stream, easy to book."
+    ],
+    [
+      "Playful, bold design",
+      "Stands out like the truck does."
+    ],
+    [
+      "Phone-first layout",
+      "For hungry people on the move."
+    ],
+    [
+      "Story page",
+      "Tell people why your food is different."
+    ]
+  ]
+};
+
+mountSite(SITE, CONTENT);
+</script>
+</body>
+</html>

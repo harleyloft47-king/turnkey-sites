@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Northline Plumbing &amp; Electric</title>
+<meta name="description" content="Licensed plumbers, electricians and HVAC techs who show up on time, quote up front and clean up after. Same-day service across the metro area.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=Fraunces:wght@600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<main id="view"></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../engine.js"></script>
+<script>
+/* ===== Trade (Plumbers, electricians and HVAC) =====
+   This file is this website's own spot. Change anything below and the site updates.
+
+   SITE: the look and the page list.
+     bg, ink, acc  = background, text and button colours (hex codes)
+     font          = "sans", "serif" or "elegant"
+     head, cta     = the big headline and the main button text
+     pages         = the menu. The first page is always the home page.
+
+   CONTENT: the words, prices, people and features shown on the pages. */
+const SITE = {
+  "id": "trade",
+  "about": "A bold, phone-first site for plumbers, electricians and HVAC companies. A 24/7 emergency call bar sits on every page, customers can check if you cover their area, and the quote form takes job details and a photo, so you can price the job before you arrive.",
+  "acc": "#D9530A",
+  "bg": "#F4F6FA",
+  "cat": "Home services",
+  "cta": "Get a free quote",
+  "days": 6,
+  "diy": 450,
+  "done": 1350,
+  "font": "sans",
+  "head": "Fast, fair fixes. Day or night.",
+  "ink": "#0E1E3A",
+  "name": "Trade",
+  "niche": "Plumbers, electricians and HVAC",
+  "pages": [
+    "Home",
+    "Services",
+    "Service areas",
+    "Reviews",
+    "Get a quote"
+  ]
+};
+
+const CONTENT = {
+  "biz": "Northline Plumbing & Electric",
+  "addr": "1480 Industrial Drive, Your City",
+  "phone": "(555) 017-2400",
+  "emergency": "24/7 emergency service: burst pipes, no heat, power out",
+  "hours": [
+    [
+      "Mon–Fri",
+      "7am – 7pm"
+    ],
+    [
+      "Sat",
+      "8am – 4pm"
+    ],
+    [
+      "Sun",
+      "Emergencies only"
+    ],
+    [
+      "24/7",
+      "Emergency line"
+    ]
+  ],
+  "intro": "Licensed plumbers, electricians and HVAC techs who show up on time, quote up front and clean up after. Same-day service across the metro area.",
+  "highlights": [
+    [
+      "Upfront pricing",
+      "You approve the price before we start. No surprises."
+    ],
+    [
+      "On time, or $50 off",
+      "We text when we’re on the way."
+    ],
+    [
+      "Licensed and insured",
+      "Every tech is background-checked."
+    ]
+  ],
+  "offerLabel": "Services",
+  "offer": [
+    {
+      "g": "Plumbing",
+      "items": [
+        [
+          "Leak repair",
+          "Find and fix leaks in pipes, taps and fittings",
+          "from $149"
+        ],
+        [
+          "Drain cleaning",
+          "Clear slow or blocked drains",
+          "$129"
+        ],
+        [
+          "Water heater install",
+          "Tank or tankless, old unit hauled away",
+          "from $1,200"
+        ],
+        [
+          "Toilet & faucet repair",
+          "Running toilets, drips and replacements",
+          "from $119"
+        ]
+      ]
+    },
+    {
+      "g": "Electrical",
+      "items": [
+        [
+          "Outlets & switches",
+          "New, moved or upgraded outlets",
+          "from $95"
+        ],
+        [
+          "Panel upgrade",
+          "More power for modern homes",
+          "from $1,800"
+        ],
+        [
+          "EV charger install",
+          "Level 2 home charging",
+          "from $650"
+        ],
+        [
+          "Lighting install",
+          "Fixtures, pot lights and fans",
+          "from $120"
+        ]
+      ]
+    },
+    {
+      "g": "Heating & cooling",
+      "items": [
+        [
+          "AC tune-up",
+          "Clean, check and top up before summer",
+          "$99"
+        ],
+        [
+          "Furnace repair",
+          "Same-day diagnosis and repair",
+          "from $149"
+        ],
+        [
+          "New AC system",
+          "Sized and installed for your home",
+          "from $4,500"
+        ],
+        [
+          "Duct cleaning",
+          "Whole-home duct and vent cleaning",
+          "from $350"
+        ]
+      ]
+    }
+  ],
+  "areas": [
+    [
+      "Riverside",
+      "Same day"
+    ],
+    [
+      "Oak Park",
+      "Same day"
+    ],
+    [
+      "Maple Heights",
+      "Same day"
+    ],
+    [
+      "Cedar Falls",
+      "Next day"
+    ],
+    [
+      "Lakeview",
+      "Same day"
+    ],
+    [
+      "Westbrook",
+      "Next day"
+    ],
+    [
+      "Fairmont",
+      "Same day"
+    ],
+    [
+      "Hillcrest",
+      "Next day"
+    ],
+    [
+      "Brookside",
+      "Same day"
+    ],
+    [
+      "Downtown",
+      "Same day"
+    ]
+  ],
+  "reviews": [
+    [
+      "Jenna R.",
+      "Riverside",
+      "Water heater died on a Sunday. They were here in two hours and had hot water back that night."
+    ],
+    [
+      "Mike T.",
+      "Oak Park",
+      "Clear quote, no upsell, and they cleaned up better than they found it."
+    ],
+    [
+      "Priya S.",
+      "Lakeview",
+      "Installed our EV charger in one afternoon. Tidy work and they explained everything."
+    ],
+    [
+      "Carlos M.",
+      "Fairmont",
+      "AC stopped in a heatwave. Same-day fix and a fair price."
+    ],
+    [
+      "Dana K.",
+      "Brookside",
+      "Texted when they were on the way and arrived right on time."
+    ],
+    [
+      "Ahmed B.",
+      "Maple Heights",
+      "Finally found plumbers I trust. Already booked them again."
+    ]
+  ],
+  "team": [
+    [
+      "Rob Nolan",
+      "Owner & master plumber",
+      "Twenty years on the tools before starting Northline."
+    ],
+    [
+      "Keisha Grant",
+      "Licensed electrician",
+      "Panels, EV chargers and whole-home rewires."
+    ],
+    [
+      "Luis Ortega",
+      "HVAC technician",
+      "Keeps furnaces and ACs running all year."
+    ]
+  ],
+  "story": "Northline started with one van and a promise: show up when we say, charge what we quote, and leave the place clean. Ten vans later, that’s still the rule.",
+  "quote": true,
+  "faq": [
+    [
+      "Do you charge a call-out fee?",
+      "No call-out fee during business hours. Emergency visits have a flat $89 call-out."
+    ],
+    [
+      "Are you licensed?",
+      "Yes. Every plumber and electrician is licensed, insured and background-checked."
+    ],
+    [
+      "Do you guarantee your work?",
+      "Yes, all labour is guaranteed for one year."
+    ]
+  ],
+  "features": [
+    [
+      "Emergency call bar",
+      "A 24/7 call button at the top of every page."
+    ],
+    [
+      "Services with prices",
+      "Plumbing, electrical and HVAC, grouped and priced."
+    ],
+    [
+      "Service area checker",
+      "Customers type their area and see if you cover it."
+    ],
+    [
+      "Quote form with photos",
+      "Customers describe the job and attach a photo."
+    ],
+    [
+      "Reviews page",
+      "Show off your star ratings and happy customers."
+    ],
+    [
+      "Built for phones",
+      "A floating call button for people in a hurry."
+    ]
+  ]
+};
+
+mountSite(SITE, CONTENT);
+</script>
+</body>
+</html>

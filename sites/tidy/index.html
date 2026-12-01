@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tidy Yard &amp; Home</title>
+<meta name="description" content="Lawn care, landscaping and home cleaning, done properly and on schedule. One call, one crew, and a yard and home you’re proud of.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=Fraunces:wght@600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<main id="view"></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../engine.js"></script>
+<script>
+/* ===== Tidy (Landscapers and cleaning services) =====
+   This file is this website's own spot. Change anything below and the site updates.
+
+   SITE: the look and the page list.
+     bg, ink, acc  = background, text and button colours (hex codes)
+     font          = "sans", "serif" or "elegant"
+     head, cta     = the big headline and the main button text
+     pages         = the menu. The first page is always the home page.
+
+   CONTENT: the words, prices, people and features shown on the pages. */
+const SITE = {
+  "id": "tidy",
+  "about": "A fresh, clean site for landscapers, lawn care and cleaning companies. Drag-to-reveal before and after photos, a service menu with prices, a service area checker and a quote form with photo upload.",
+  "acc": "#2E8B3E",
+  "bg": "#F3FAF1",
+  "cat": "Home services",
+  "cta": "Get a free quote",
+  "days": 5,
+  "diy": 360,
+  "done": 1090,
+  "font": "sans",
+  "head": "A yard and home to be proud of.",
+  "ink": "#163A1F",
+  "name": "Tidy",
+  "niche": "Landscapers and cleaning services",
+  "pages": [
+    "Home",
+    "Services",
+    "Before & after",
+    "Service area",
+    "Get a quote"
+  ]
+};
+
+const CONTENT = {
+  "biz": "Tidy Yard & Home",
+  "addr": "55 Greenway Road, Your City",
+  "phone": "(555) 019-4420",
+  "hours": [
+    [
+      "Mon–Fri",
+      "7am – 6pm"
+    ],
+    [
+      "Sat",
+      "8am – 2pm"
+    ],
+    [
+      "Sun",
+      "Closed"
+    ]
+  ],
+  "intro": "Lawn care, landscaping and home cleaning, done properly and on schedule. One call, one crew, and a yard and home you’re proud of.",
+  "highlights": [
+    [
+      "Free quotes in 24 hours",
+      "Send a photo, get a price."
+    ],
+    [
+      "Same crew every visit",
+      "People you know and trust."
+    ],
+    [
+      "Satisfaction guarantee",
+      "Not happy? We come back and fix it free."
+    ]
+  ],
+  "offerLabel": "Services",
+  "offer": [
+    {
+      "g": "Lawn & garden",
+      "items": [
+        [
+          "Weekly mowing",
+          "Mow, edge and blow, every week",
+          "from $45"
+        ],
+        [
+          "Spring clean-up",
+          "Beds, pruning and fresh mulch",
+          "from $250"
+        ],
+        [
+          "Hedge trimming",
+          "Neat, healthy hedges and shrubs",
+          "from $120"
+        ]
+      ]
+    },
+    {
+      "g": "Landscaping",
+      "items": [
+        [
+          "Garden design",
+          "Plans and planting for any yard",
+          "from $900"
+        ],
+        [
+          "Patios & paths",
+          "Stone, pavers and edging",
+          "from $3,500"
+        ]
+      ]
+    },
+    {
+      "g": "Home cleaning",
+      "items": [
+        [
+          "Regular clean",
+          "Weekly or every two weeks",
+          "from $120"
+        ],
+        [
+          "Deep clean",
+          "Top to bottom, inside cupboards too",
+          "from $280"
+        ],
+        [
+          "Move-out clean",
+          "Get your deposit back",
+          "from $320"
+        ]
+      ]
+    }
+  ],
+  "ba": [
+    [
+      "Front yard makeover",
+      "ya",
+      "yb"
+    ],
+    [
+      "Backyard patio",
+      "pa",
+      "pb"
+    ],
+    [
+      "Kitchen deep clean",
+      "ka",
+      "kb"
+    ]
+  ],
+  "areas": [
+    [
+      "Riverside",
+      "Weekly routes"
+    ],
+    [
+      "Oak Park",
+      "Weekly routes"
+    ],
+    [
+      "Maple Heights",
+      "Weekly routes"
+    ],
+    [
+      "Cedar Falls",
+      "Every two weeks"
+    ],
+    [
+      "Lakeview",
+      "Weekly routes"
+    ],
+    [
+      "Westbrook",
+      "Every two weeks"
+    ],
+    [
+      "Hillcrest",
+      "Weekly routes"
+    ]
+  ],
+  "quote": true,
+  "team": [
+    [
+      "Sam Ortiz",
+      "Owner & lead landscaper",
+      "Twenty years of turning yards around."
+    ],
+    [
+      "Grace Park",
+      "Cleaning team lead",
+      "Runs our cleaning crews."
+    ]
+  ],
+  "story": "Tidy started as one mower and a pickup truck. Today we have six crews, but we still treat every yard like our own.",
+  "faq": [
+    [
+      "Do I need to be home?",
+      "No. Most customers leave a gate code or key and get a text when we’re done."
+    ],
+    [
+      "Are your products safe for pets?",
+      "Yes, we use pet-safe products by default."
+    ],
+    [
+      "Can I pause my service?",
+      "Anytime, with no fee."
+    ]
+  ],
+  "features": [
+    [
+      "Before & after slider",
+      "Drag to reveal the transformation."
+    ],
+    [
+      "Service menu with prices",
+      "Lawn, landscaping and cleaning."
+    ],
+    [
+      "Service area checker",
+      "Customers see if you work in their area."
+    ],
+    [
+      "Quote form with photos",
+      "Price jobs without a site visit."
+    ],
+    [
+      "Fresh, clean design",
+      "Feels as tidy as the work."
+    ],
+    [
+      "Guarantee section",
+      "Builds trust right away."
+    ]
+  ]
+};
+
+mountSite(SITE, CONTENT);
+</script>
+</body>
+</html>

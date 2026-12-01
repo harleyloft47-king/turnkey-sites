@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paws &amp; Co. Pet Care</title>
+<meta name="description" content="Grooming, wellness checks and gentle care for dogs and cats. Calm handling, natural shampoos and a team that treats your pet like family.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=Fraunces:wght@600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<main id="view"></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../engine.js"></script>
+<script>
+/* ===== Paws (Pet groomers and vet clinics) =====
+   This file is this website's own spot. Change anything below and the site updates.
+
+   SITE: the look and the page list.
+     bg, ink, acc  = background, text and button colours (hex codes)
+     font          = "sans", "serif" or "elegant"
+     head, cta     = the big headline and the main button text
+     pages         = the menu. The first page is always the home page.
+
+   CONTENT: the words, prices, people and features shown on the pages. */
+const SITE = {
+  "id": "paws",
+  "name": "Paws",
+  "niche": "Pet groomers and vet clinics",
+  "cat": "Pets",
+  "diy": 380,
+  "done": 1150,
+  "days": 5,
+  "bg": "#FFF7F0",
+  "ink": "#2B2140",
+  "acc": "#1F7F74",
+  "font": "sans",
+  "head": "Happy pets, happy people.",
+  "cta": "Book a visit",
+  "pages": [
+    "Home",
+    "Services",
+    "Gallery",
+    "Team",
+    "Book a visit"
+  ],
+  "about": "A warm, playful site for pet groomers, vet clinics and pet spas. Grooming and wellness services with prices, a happy-pets gallery, team profiles and booking by pet type."
+};
+
+const CONTENT = {
+  "biz": "Paws & Co. Pet Care",
+  "addr": "22 Bark Avenue, Your City",
+  "phone": "(555) 016-7297",
+  "hours": [
+    [
+      "Mon–Fri",
+      "8am – 7pm"
+    ],
+    [
+      "Sat",
+      "9am – 5pm"
+    ],
+    [
+      "Sun",
+      "10am – 3pm"
+    ]
+  ],
+  "intro": "Grooming, wellness checks and gentle care for dogs and cats. Calm handling, natural shampoos and a team that treats your pet like family.",
+  "highlights": [
+    [
+      "Fear-free handling",
+      "Slow, gentle and lots of treats."
+    ],
+    [
+      "Natural products",
+      "Gentle shampoos for sensitive skin."
+    ],
+    [
+      "Photo updates",
+      "We text you a picture when they’re ready."
+    ]
+  ],
+  "offerLabel": "Services",
+  "offer": [
+    {
+      "g": "Grooming",
+      "items": [
+        [
+          "Bath & brush",
+          "Shampoo, blow-dry, brush and ear clean",
+          "from $45"
+        ],
+        [
+          "Full groom",
+          "Bath plus breed cut and styling",
+          "from $75"
+        ],
+        [
+          "Nail trim",
+          "Quick, calm and walk-ins welcome",
+          "$18"
+        ]
+      ]
+    },
+    {
+      "g": "Wellness",
+      "items": [
+        [
+          "Wellness check",
+          "Nose-to-tail exam with our vet",
+          "$65"
+        ],
+        [
+          "Vaccinations",
+          "Core and lifestyle vaccines",
+          "from $35"
+        ],
+        [
+          "Dental clean",
+          "Healthier teeth and fresher breath",
+          "from $120"
+        ]
+      ]
+    },
+    {
+      "g": "Cats",
+      "items": [
+        [
+          "Cat spa",
+          "Gentle bath, brush and trim",
+          "from $60"
+        ],
+        [
+          "Lion cut",
+          "Cool and tangle-free for summer",
+          "$85"
+        ]
+      ]
+    }
+  ],
+  "gallery": [
+    "Dogs",
+    "Cats",
+    "Spa days"
+  ],
+  "book": {
+    "label": "Book a visit",
+    "what": "Your pet",
+    "options": [
+      "Small dog",
+      "Medium dog",
+      "Large dog",
+      "Cat",
+      "Other"
+    ],
+    "times": [
+      "8:00",
+      "9:00",
+      "10:00",
+      "11:00",
+      "12:00",
+      "1:00",
+      "2:00",
+      "3:00",
+      "4:00"
+    ]
+  },
+  "team": [
+    [
+      "Dr. Sam Rivera",
+      "Veterinarian",
+      "Fifteen years of gentle care for dogs and cats."
+    ],
+    [
+      "Lily Tran",
+      "Head groomer",
+      "Doodles, poodles and anything fluffy."
+    ],
+    [
+      "Omar Haddad",
+      "Pet care assistant",
+      "Treat dispenser and nervous-pet whisperer."
+    ]
+  ],
+  "story": "Paws & Co. started because we wanted a place where pets actually like going. Calm rooms, patient people, and never a rush.",
+  "faq": [
+    [
+      "Is my pet’s first visit different?",
+      "We go slow, offer treats and keep it short so they feel safe."
+    ],
+    [
+      "Do you groom anxious pets?",
+      "Yes. Tell us when you book and we’ll plan a quieter time."
+    ],
+    [
+      "Do I need vaccine records?",
+      "Yes, rabies at minimum. We can vaccinate on the day if needed."
+    ]
+  ],
+  "features": [
+    [
+      "Services with prices",
+      "Grooming and wellness, clearly priced."
+    ],
+    [
+      "Pet-type booking",
+      "Book by pet size or species."
+    ],
+    [
+      "Happy pets gallery",
+      "Show off your best grooms."
+    ],
+    [
+      "Team profiles",
+      "Meet the vet and groomers."
+    ],
+    [
+      "Warm, friendly design",
+      "Playful but professional."
+    ],
+    [
+      "Hours on every page",
+      "Easy to plan a visit."
+    ]
+  ]
+};
+
+mountSite(SITE, CONTENT);
+</script>
+</body>
+</html>

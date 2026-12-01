@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Harbourview Inn</title>
+<meta name="description" content="A seven-room inn in a restored sea captain’s house, two minutes from the harbour. Homemade breakfasts, quiet rooms and the kind of welcome you remember.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=Fraunces:wght@600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<main id="view"></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../engine.js"></script>
+<script>
+/* ===== Stay (B&Bs, inns and vacation rentals) =====
+   This file is this website's own spot. Change anything below and the site updates.
+
+   SITE: the look and the page list.
+     bg, ink, acc  = background, text and button colours (hex codes)
+     font          = "sans", "serif" or "elegant"
+     head, cta     = the big headline and the main button text
+     pages         = the menu. The first page is always the home page.
+
+   CONTENT: the words, prices, people and features shown on the pages. */
+const SITE = {
+  "id": "stay",
+  "name": "Stay",
+  "niche": "B&Bs, inns and vacation rentals",
+  "cat": "Hospitality",
+  "diy": 460,
+  "done": 1390,
+  "days": 6,
+  "bg": "#F6F1EA",
+  "ink": "#2A2724",
+  "acc": "#3E6B73",
+  "font": "elegant",
+  "head": "Slow mornings by the sea.",
+  "cta": "Book your stay",
+  "pages": [
+    "Home",
+    "Rooms",
+    "Gallery",
+    "Local guide",
+    "Book your stay"
+  ],
+  "about": "An elegant, cosy site for bed & breakfasts, boutique inns and vacation rentals. Room pages with nightly rates, a photo gallery, a local guide and direct booking with no fees."
+};
+
+const CONTENT = {
+  "svcLabel": "Room",
+  "biz": "The Harbourview Inn",
+  "addr": "14 Lighthouse Lane, Your Town",
+  "phone": "(555) 017-2626",
+  "hours": [
+    [
+      "Check-in",
+      "3pm – 9pm"
+    ],
+    [
+      "Check-out",
+      "By 11am"
+    ],
+    [
+      "Front desk",
+      "8am – 9pm daily"
+    ]
+  ],
+  "intro": "A seven-room inn in a restored sea captain’s house, two minutes from the harbour. Homemade breakfasts, quiet rooms and the kind of welcome you remember.",
+  "highlights": [
+    [
+      "Breakfast included",
+      "Homemade every morning, served from 8am."
+    ],
+    [
+      "Walk to everything",
+      "Harbour, shops and beach within ten minutes."
+    ],
+    [
+      "Best rate when you book here",
+      "No booking fees, ever."
+    ]
+  ],
+  "offerLabel": "Rooms",
+  "offer": [
+    {
+      "g": "Rooms",
+      "items": [
+        [
+          "Garden Queen",
+          "Queen bed, garden view, rain shower",
+          "$189/night"
+        ],
+        [
+          "Harbour King",
+          "King bed, balcony with harbour view",
+          "$229/night"
+        ],
+        [
+          "Captain’s Loft Suite",
+          "King bed, sitting room and clawfoot tub",
+          "$289/night"
+        ]
+      ]
+    },
+    {
+      "g": "Extras",
+      "items": [
+        [
+          "Breakfast in bed",
+          "Tray service to your room",
+          "$24"
+        ],
+        [
+          "Late checkout",
+          "Stay until 2pm",
+          "$30"
+        ],
+        [
+          "Bike rental",
+          "Explore the coast road",
+          "$20/day"
+        ]
+      ]
+    }
+  ],
+  "gallery": [
+    "Rooms",
+    "Breakfast",
+    "The village"
+  ],
+  "articles": [
+    [
+      "The harbour walk",
+      "A gentle two-mile loop past the lighthouse and fishing boats."
+    ],
+    [
+      "Where to eat",
+      "Our favourite chowder, tacos and fine dining nearby."
+    ],
+    [
+      "Rainy day ideas",
+      "Museums, bookshops and the best cosy café in town."
+    ],
+    [
+      "Getting here",
+      "By car, train or ferry, with parking details."
+    ]
+  ],
+  "articlesLabel": "Local guide",
+  "book": {
+    "label": "Book your stay",
+    "what": "Nights",
+    "options": [
+      "1 night",
+      "2 nights",
+      "3 nights",
+      "4 nights",
+      "5+ nights"
+    ],
+    "times": [
+      "Standard check-in (3pm)",
+      "Early check-in (noon, +$25)",
+      "Late arrival (after 9pm)"
+    ]
+  },
+  "team": [
+    [
+      "Clara & James Bell",
+      "Innkeepers",
+      "Restored the house in 2015 and haven’t left since."
+    ],
+    [
+      "Rosa Mendes",
+      "Breakfast chef",
+      "Famous for her blueberry pancakes."
+    ]
+  ],
+  "story": "The Harbourview was built in 1872 for a sea captain and his family. We restored it room by room and opened our doors so guests could slow down and enjoy the coast like locals.",
+  "faq": [
+    [
+      "Is breakfast included?",
+      "Yes, a full homemade breakfast every morning from 8 to 10am."
+    ],
+    [
+      "Is there parking?",
+      "Free parking for one car per room, right behind the inn."
+    ],
+    [
+      "Can I cancel?",
+      "Free cancellation up to 7 days before arrival."
+    ]
+  ],
+  "features": [
+    [
+      "Room pages with prices",
+      "Each room shown with what’s included."
+    ],
+    [
+      "Direct booking",
+      "Dates, nights and arrival time, no fees."
+    ],
+    [
+      "Photo gallery",
+      "Rooms, breakfast and the area."
+    ],
+    [
+      "Local guide",
+      "Helps guests plan and helps search ranking."
+    ],
+    [
+      "Elegant, cosy design",
+      "Feels like a boutique stay."
+    ],
+    [
+      "Innkeeper profiles",
+      "The personal touch guests love."
+    ]
+  ]
+};
+
+mountSite(SITE, CONTENT);
+</script>
+</body>
+</html>

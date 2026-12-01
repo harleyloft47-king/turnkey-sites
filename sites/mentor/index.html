@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Northstar Coaching</title>
+<meta name="description" content="Coaching for founders and team leads who want to grow without burning out. Clear goals, practical tools and someone in your corner every week.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=Fraunces:wght@600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<main id="view"></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../engine.js"></script>
+<script>
+/* ===== Mentor (Coaches and consultants) =====
+   This file is this website's own spot. Change anything below and the site updates.
+
+   SITE: the look and the page list.
+     bg, ink, acc  = background, text and button colours (hex codes)
+     font          = "sans", "serif" or "elegant"
+     head, cta     = the big headline and the main button text
+     pages         = the menu. The first page is always the home page.
+
+   CONTENT: the words, prices, people and features shown on the pages. */
+const SITE = {
+  "id": "mentor",
+  "name": "Mentor",
+  "niche": "Coaches and consultants",
+  "cat": "Professional services",
+  "diy": 400,
+  "done": 1190,
+  "days": 5,
+  "bg": "#F7F7FB",
+  "ink": "#191A2E",
+  "acc": "#0F766E",
+  "font": "sans",
+  "head": "Grow your business without burning out.",
+  "cta": "Book a free call",
+  "pages": [
+    "Home",
+    "Coaching packages",
+    "About",
+    "Testimonials",
+    "Blog",
+    "Book a call"
+  ],
+  "about": "A clean, modern site for business coaches, life coaches and consultants. Three coaching packages with prices, client testimonials, a blog and free discovery-call booking."
+};
+
+const CONTENT = {
+  "biz": "Northstar Coaching",
+  "addr": "Online & in person, Your City",
+  "phone": "(555) 019-1010",
+  "hours": [
+    [
+      "Mon–Thu",
+      "9am – 6pm"
+    ],
+    [
+      "Fri",
+      "9am – 1pm"
+    ],
+    [
+      "Sessions",
+      "By video or in person"
+    ]
+  ],
+  "intro": "Coaching for founders and team leads who want to grow without burning out. Clear goals, practical tools and someone in your corner every week.",
+  "highlights": [
+    [
+      "Free 20-minute call",
+      "See if we’re a good fit, no pressure."
+    ],
+    [
+      "Real, measurable goals",
+      "We track progress every session."
+    ],
+    [
+      "Video or in person",
+      "Work together wherever you are."
+    ]
+  ],
+  "offerLabel": "Coaching packages",
+  "plans": [
+    [
+      "Kickstart",
+      "$450",
+      "one-off",
+      [
+        "One 90-minute strategy session",
+        "Personal action plan",
+        "Two weeks of email support"
+      ]
+    ],
+    [
+      "Momentum",
+      "$1,200",
+      "per month",
+      [
+        "Four 60-minute sessions",
+        "Unlimited messaging",
+        "Monthly progress review"
+      ]
+    ],
+    [
+      "Leadership",
+      "$3,000",
+      "per quarter",
+      [
+        "Twelve sessions",
+        "360° feedback from your team",
+        "Quarterly planning day"
+      ]
+    ]
+  ],
+  "reviews": [
+    [
+      "Daniel S.",
+      "Startup founder",
+      "I finally stopped working weekends, and revenue went up. Worth every penny."
+    ],
+    [
+      "Maria G.",
+      "Team lead",
+      "I went from dreading one-on-ones to actually enjoying them."
+    ],
+    [
+      "Kevin T.",
+      "Agency owner",
+      "Clear plan, weekly accountability. We doubled our team in a year."
+    ],
+    [
+      "Hannah W.",
+      "Product manager",
+      "Practical, kind and very direct. Exactly what I needed."
+    ],
+    [
+      "Luis R.",
+      "Café owner",
+      "Helped me hire my first manager and take a real holiday."
+    ],
+    [
+      "Amara O.",
+      "Consultant",
+      "I raised my prices with confidence. Clients didn’t blink."
+    ]
+  ],
+  "articles": [
+    [
+      "Three questions to start every week",
+      "A ten-minute ritual that keeps you focused on what matters."
+    ],
+    [
+      "How to delegate without losing quality",
+      "A simple framework for handing work off well."
+    ],
+    [
+      "Saying no to good opportunities",
+      "Protecting your time for the great ones."
+    ],
+    [
+      "Your first 90 days as a manager",
+      "What to focus on, month by month."
+    ]
+  ],
+  "book": {
+    "label": "Book a free call",
+    "what": "What would you like help with?",
+    "options": [
+      "Growing my business",
+      "Leading my team",
+      "Career change",
+      "Work-life balance",
+      "Not sure yet"
+    ],
+    "times": [
+      "9:00",
+      "10:00",
+      "11:00",
+      "1:00",
+      "2:00",
+      "3:00",
+      "4:00",
+      "5:00"
+    ]
+  },
+  "team": [
+    [
+      "Jordan Ellis",
+      "Founder & executive coach",
+      "Former startup COO. Has coached 200+ founders and managers."
+    ]
+  ],
+  "story": "I spent ten years building companies and burning out. Now I help founders and leaders grow their businesses and teams without losing themselves in the process.",
+  "faq": [
+    [
+      "How long does coaching take?",
+      "Most clients see real change within three months."
+    ],
+    [
+      "Is it confidential?",
+      "Completely. What we discuss stays between us."
+    ],
+    [
+      "What if it isn’t a fit?",
+      "Cancel anytime. The first call is free so we can both find out."
+    ]
+  ],
+  "features": [
+    [
+      "Coaching packages",
+      "Three clear options with prices."
+    ],
+    [
+      "Free call booking",
+      "Turns visitors into conversations."
+    ],
+    [
+      "Testimonials page",
+      "Results-focused client stories."
+    ],
+    [
+      "Blog",
+      "Shows expertise and helps search ranking."
+    ],
+    [
+      "About the coach",
+      "Your story, front and centre."
+    ],
+    [
+      "Clean, modern design",
+      "Professional and calm."
+    ]
+  ]
+};
+
+mountSite(SITE, CONTENT);
+</script>
+</body>
+</html>

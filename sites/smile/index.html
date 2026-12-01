@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smile Dental</title>
+<meta name="description" content="Modern, gentle dentistry for the whole family. Same-week appointments, clear prices and a team that takes the time to explain everything.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=Fraunces:wght@600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<main id="view"></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../engine.js"></script>
+<script>
+/* ===== Smile (Dentists and dental clinics) =====
+   This file is this website's own spot. Change anything below and the site updates.
+
+   SITE: the look and the page list.
+     bg, ink, acc  = background, text and button colours (hex codes)
+     font          = "sans", "serif" or "elegant"
+     head, cta     = the big headline and the main button text
+     pages         = the menu. The first page is always the home page.
+
+   CONTENT: the words, prices, people and features shown on the pages. */
+const SITE = {
+  "id": "smile",
+  "about": "A clean, reassuring site for dental clinics and orthodontists. Patients see your services, the insurance you accept and your team right away, can fill in new patient forms before they arrive, and can book from any page.",
+  "acc": "#13806F",
+  "bg": "#F2FBF8",
+  "cat": "Health",
+  "cta": "Book a visit",
+  "days": 7,
+  "diy": 490,
+  "done": 1490,
+  "font": "sans",
+  "head": "Gentle care for healthy smiles.",
+  "ink": "#0F3B36",
+  "name": "Smile",
+  "niche": "Dentists and dental clinics",
+  "pages": [
+    "Home",
+    "Services",
+    "Insurance",
+    "Meet the team",
+    "New patients",
+    "Book online"
+  ]
+};
+
+const CONTENT = {
+  "biz": "Smile Dental",
+  "addr": "5 Elm Avenue, Your City",
+  "phone": "(555) 012-6634",
+  "hours": [
+    [
+      "Mon–Thu",
+      "8am – 6pm"
+    ],
+    [
+      "Fri",
+      "8am – 2pm"
+    ],
+    [
+      "Sat",
+      "By appointment"
+    ],
+    [
+      "Sun",
+      "Closed"
+    ]
+  ],
+  "intro": "Modern, gentle dentistry for the whole family. Same-week appointments, clear prices and a team that takes the time to explain everything.",
+  "highlights": [
+    [
+      "New patients welcome",
+      "Same-week appointments, often same-day."
+    ],
+    [
+      "Gentle, judgment-free care",
+      "We go at your pace, every visit."
+    ],
+    [
+      "Most insurance accepted",
+      "We file the claims for you."
+    ]
+  ],
+  "offerLabel": "Services",
+  "offer": [
+    {
+      "g": "General",
+      "items": [
+        [
+          "Checkup & cleaning",
+          "Exam, cleaning and X-rays if needed",
+          "Covered by most plans"
+        ],
+        [
+          "Fillings",
+          "Tooth-colored fillings, done in one visit",
+          "from $150"
+        ],
+        [
+          "Kids’ dentistry",
+          "Friendly first visits and checkups",
+          "Covered by most plans"
+        ]
+      ]
+    },
+    {
+      "g": "Cosmetic",
+      "items": [
+        [
+          "Teeth whitening",
+          "In-office or take-home kits",
+          "from $299"
+        ],
+        [
+          "Clear aligners",
+          "Straighten teeth without braces",
+          "from $3,500"
+        ],
+        [
+          "Veneers",
+          "Natural-looking porcelain veneers",
+          "from $900/tooth"
+        ]
+      ]
+    },
+    {
+      "g": "Urgent",
+      "items": [
+        [
+          "Emergency visit",
+          "Same-day care for pain or a broken tooth",
+          "from $95"
+        ]
+      ]
+    }
+  ],
+  "insurance": [
+    "Delta Dental",
+    "Cigna",
+    "Aetna",
+    "MetLife",
+    "Guardian",
+    "United Concordia",
+    "Humana",
+    "Ameritas",
+    "Principal"
+  ],
+  "team": [
+    [
+      "Dr. Emily Hart",
+      "Dentist & owner",
+      "Twelve years of family and cosmetic dentistry."
+    ],
+    [
+      "Dr. Raj Mehta",
+      "Dentist",
+      "Gentle care for nervous patients."
+    ],
+    [
+      "Chloe Adams",
+      "Dental hygienist",
+      "Makes cleanings painless and quick."
+    ],
+    [
+      "Ben Ortiz",
+      "Patient coordinator",
+      "Sorts appointments and insurance."
+    ]
+  ],
+  "story": "Smile Dental is an independent family practice. We keep appointments unhurried and explain every option, with prices, before we start.",
+  "book": {
+    "label": "Book a visit",
+    "what": "Reason for visit",
+    "options": [
+      "Checkup & cleaning",
+      "New patient exam",
+      "Tooth pain / emergency",
+      "Whitening consultation",
+      "Clear aligner consultation"
+    ],
+    "times": [
+      "8:00",
+      "9:00",
+      "10:00",
+      "11:00",
+      "1:00",
+      "2:00",
+      "3:00",
+      "4:00",
+      "5:00"
+    ]
+  },
+  "faq": [
+    [
+      "Do you see children?",
+      "Yes, from their first tooth. We make first visits fun."
+    ],
+    [
+      "What if I don’t have insurance?",
+      "Ask about our in-house membership plan with yearly cleanings."
+    ],
+    [
+      "I’m nervous about the dentist.",
+      "Tell us. We’ll explain each step and go at your pace."
+    ]
+  ],
+  "features": [
+    [
+      "Services with prices",
+      "Clear costs build trust before the first visit."
+    ],
+    [
+      "Online booking",
+      "Patients pick a reason, date and time."
+    ],
+    [
+      "Insurance checker",
+      "Patients search their plan and see if it’s accepted."
+    ],
+    [
+      "New patient forms",
+      "Paperwork done before they arrive."
+    ],
+    [
+      "Meet the team",
+      "Friendly faces for nervous patients."
+    ],
+    [
+      "Emergency call-out",
+      "A visible number for urgent care."
+    ]
+  ]
+};
+
+mountSite(SITE, CONTENT);
+</script>
+</body>
+</html>

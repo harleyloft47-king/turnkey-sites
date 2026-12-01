@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keystone Realty · Olivia Grant</title>
+<meta name="description" content="Buying, selling or just curious what your home is worth? I help families move with less stress, sharp pricing and honest advice, from first viewing to keys in hand.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=Fraunces:wght@600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<main id="view"></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../engine.js"></script>
+<script>
+/* ===== Keystone (Real estate agents) =====
+   This file is this website's own spot. Change anything below and the site updates.
+
+   SITE: the look and the page list.
+     bg, ink, acc  = background, text and button colours (hex codes)
+     font          = "sans", "serif" or "elegant"
+     head, cta     = the big headline and the main button text
+     pages         = the menu. The first page is always the home page.
+
+   CONTENT: the words, prices, people and features shown on the pages. */
+const SITE = {
+  "id": "keystone",
+  "about": "An elegant site for real estate agents and small brokerages. Buyers filter listings and see monthly payments with the built-in mortgage calculator, sellers request a home valuation, and neighbourhood guides show off your local knowledge.",
+  "acc": "#2F5D46",
+  "bg": "#F4F3EE",
+  "cat": "Real estate",
+  "cta": "Get your home value",
+  "days": 7,
+  "diy": 520,
+  "done": 1590,
+  "font": "serif",
+  "head": "Find the home that fits your life.",
+  "ink": "#1F2A24",
+  "name": "Keystone",
+  "niche": "Real estate agents",
+  "pages": [
+    "Home",
+    "Listings",
+    "Neighborhoods",
+    "Home value",
+    "About",
+    "Contact"
+  ]
+};
+
+const CONTENT = {
+  "biz": "Keystone Realty · Olivia Grant",
+  "addr": "210 Market Street, Your City",
+  "phone": "(555) 015-7730",
+  "hours": [
+    [
+      "Mon–Fri",
+      "9am – 6pm"
+    ],
+    [
+      "Sat",
+      "10am – 4pm"
+    ],
+    [
+      "Sun",
+      "Open houses"
+    ]
+  ],
+  "intro": "Buying, selling or just curious what your home is worth? I help families move with less stress, sharp pricing and honest advice, from first viewing to keys in hand.",
+  "highlights": [
+    [
+      "Local expert",
+      "Fifteen years selling homes in these neighbourhoods."
+    ],
+    [
+      "Free home valuation",
+      "Know your number in 24 hours."
+    ],
+    [
+      "Full-service selling",
+      "Staging, photos and marketing included."
+    ]
+  ],
+  "listings": [
+    {
+      "t": "Craftsman bungalow",
+      "addr": "48 Willow Lane",
+      "hood": "Oak Park",
+      "price": 489000,
+      "beds": 3,
+      "baths": 2,
+      "sqft": 1640,
+      "status": "For sale",
+      "desc": "Original woodwork, a deep front porch and a renovated kitchen opening to a sunny backyard."
+    },
+    {
+      "t": "Modern townhouse",
+      "addr": "12 Harbor Row #3",
+      "hood": "Downtown",
+      "price": 629000,
+      "beds": 2,
+      "baths": 2.5,
+      "sqft": 1380,
+      "status": "For sale",
+      "desc": "Rooftop terrace with city views, private garage and walkable to everything."
+    },
+    {
+      "t": "Family colonial",
+      "addr": "301 Chestnut Drive",
+      "hood": "Maple Heights",
+      "price": 845000,
+      "beds": 5,
+      "baths": 3.5,
+      "sqft": 3200,
+      "status": "For sale",
+      "desc": "Big lot, finished basement and the best school district in the area."
+    },
+    {
+      "t": "Starter condo",
+      "addr": "77 Mill Road #12",
+      "hood": "Riverside",
+      "price": 279000,
+      "beds": 1,
+      "baths": 1,
+      "sqft": 720,
+      "status": "Pending",
+      "desc": "Bright corner unit with river views and in-suite laundry."
+    },
+    {
+      "t": "Lakeside cottage",
+      "addr": "9 Shore Road",
+      "hood": "Lakeview",
+      "price": 559000,
+      "beds": 3,
+      "baths": 2,
+      "sqft": 1510,
+      "status": "For sale",
+      "desc": "Private dock, stone fireplace and sunsets over the water."
+    },
+    {
+      "t": "Mid-century ranch",
+      "addr": "64 Juniper Court",
+      "hood": "Hillcrest",
+      "price": 412000,
+      "beds": 3,
+      "baths": 1.5,
+      "sqft": 1450,
+      "status": "Sold",
+      "desc": "Single-storey living, vaulted ceilings and a big, flat yard."
+    }
+  ],
+  "articles": [
+    [
+      "Oak Park",
+      "Tree-lined streets, craftsman homes and the Saturday farmers market. Average home: 3 beds."
+    ],
+    [
+      "Downtown",
+      "Lofts and townhouses close to restaurants, offices and the waterfront."
+    ],
+    [
+      "Maple Heights",
+      "Top-rated schools, big yards and quiet cul-de-sacs for growing families."
+    ],
+    [
+      "Lakeview",
+      "Lake access, walking trails and a relaxed, cottage feel."
+    ]
+  ],
+  "articlesLabel": "Neighbourhood guides",
+  "forms": {
+    "Home value": [
+      [
+        "Property address",
+        "addr",
+        "text"
+      ],
+      [
+        "Bedrooms",
+        "beds",
+        "select",
+        [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5+"
+        ]
+      ],
+      [
+        "Bathrooms",
+        "baths",
+        "select",
+        [
+          "1",
+          "1.5",
+          "2",
+          "2.5",
+          "3+"
+        ]
+      ],
+      [
+        "Planning to sell",
+        "when",
+        "select",
+        [
+          "In the next 3 months",
+          "In 3–12 months",
+          "Just curious"
+        ]
+      ]
+    ]
+  },
+  "team": [
+    [
+      "Olivia Grant",
+      "Realtor & founder",
+      "Fifteen years and 400+ homes sold across the city."
+    ],
+    [
+      "Marcus Lee",
+      "Buyer specialist",
+      "Finds homes before they hit the market."
+    ]
+  ],
+  "story": "I started Keystone to give clients the attention of a small team with the reach of a big brokerage. Every listing gets pro photos, a video tour and a real marketing plan.",
+  "faq": [
+    [
+      "How much does it cost to sell?",
+      "Commission is agreed up front, with staging and photography included."
+    ],
+    [
+      "Can you help first-time buyers?",
+      "Yes. I’ll walk you through every step, from pre-approval to closing."
+    ],
+    [
+      "How fast can I get a valuation?",
+      "Usually within 24 hours of your request."
+    ]
+  ],
+  "features": [
+    [
+      "Property listings",
+      "Filter by price, beds and status, with a full page per home."
+    ],
+    [
+      "Mortgage calculator",
+      "Buyers see monthly payments on every listing."
+    ],
+    [
+      "Home value request",
+      "The top lead generator for sellers."
+    ],
+    [
+      "Neighbourhood guides",
+      "Show local expertise and help with search ranking."
+    ],
+    [
+      "Agent profile",
+      "Builds trust and personal brand."
+    ],
+    [
+      "Elegant, upscale look",
+      "Feels like a premium brokerage."
+    ]
+  ]
+};
+
+mountSite(SITE, CONTENT);
+</script>
+</body>
+</html>

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gather Community Church</title>
+<meta name="description" content="A welcoming community for everyone, wherever you are on your journey. Join us on Sunday, at a Wednesday dinner, or as a volunteer in our neighbourhood programs.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=Fraunces:wght@600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<main id="view"></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../engine.js"></script>
+<script>
+/* ===== Gather (Churches and nonprofits) =====
+   This file is this website's own spot. Change anything below and the site updates.
+
+   SITE: the look and the page list.
+     bg, ink, acc  = background, text and button colours (hex codes)
+     font          = "sans", "serif" or "elegant"
+     head, cta     = the big headline and the main button text
+     pages         = the menu. The first page is always the home page.
+
+   CONTENT: the words, prices, people and features shown on the pages. */
+const SITE = {
+  "id": "gather",
+  "about": "A warm, welcoming site for churches, charities and community groups. An events calendar with RSVPs, online giving (one-time or monthly, by fund), volunteer sign-up and a visit page with times and directions.",
+  "acc": "#C8612A",
+  "bg": "#FDF7EE",
+  "cat": "Community",
+  "cta": "Plan your visit",
+  "days": 5,
+  "diy": 300,
+  "done": 950,
+  "font": "serif",
+  "head": "Come as you are.",
+  "ink": "#2C2A4A",
+  "name": "Gather",
+  "niche": "Churches and nonprofits",
+  "pages": [
+    "Home",
+    "Events",
+    "Visit us",
+    "Volunteer",
+    "Donate"
+  ]
+};
+
+const CONTENT = {
+  "biz": "Gather Community Church",
+  "addr": "400 Elm Street, Your City",
+  "phone": "(555) 012-8800",
+  "hours": [
+    [
+      "Sun",
+      "Services at 9am & 11am"
+    ],
+    [
+      "Wed",
+      "Community dinner 6pm"
+    ],
+    [
+      "Office",
+      "Mon–Thu 9am – 3pm"
+    ]
+  ],
+  "intro": "A welcoming community for everyone, wherever you are on your journey. Join us on Sunday, at a Wednesday dinner, or as a volunteer in our neighbourhood programs.",
+  "highlights": [
+    [
+      "Everyone welcome",
+      "Come as you are, no dress code."
+    ],
+    [
+      "Kids and youth programs",
+      "Safe, fun and every Sunday."
+    ],
+    [
+      "Serving our city",
+      "Food pantry, tutoring and more."
+    ]
+  ],
+  "events": [
+    [
+      "Sun, Dec 6",
+      "Sunday service",
+      "9am & 11am",
+      "Main hall",
+      "Music, a short message and coffee after.",
+      "Services"
+    ],
+    [
+      "Wed, Dec 9",
+      "Community dinner",
+      "6pm",
+      "Fellowship hall",
+      "A free hot meal. Everyone welcome.",
+      "Community"
+    ],
+    [
+      "Sat, Dec 12",
+      "Food pantry",
+      "9am – 12pm",
+      "Side entrance",
+      "Help sort and hand out groceries.",
+      "Serve"
+    ],
+    [
+      "Sun, Dec 13",
+      "Youth group",
+      "5pm",
+      "Youth room",
+      "Games, snacks and real talk for teens.",
+      "Youth"
+    ],
+    [
+      "Thu, Dec 17",
+      "Carol night",
+      "7pm",
+      "Main hall",
+      "Candles, carols and hot chocolate.",
+      "Community"
+    ],
+    [
+      "Thu, Dec 24",
+      "Christmas Eve service",
+      "5pm & 9pm",
+      "Main hall",
+      "A family service and a candlelight service.",
+      "Services"
+    ]
+  ],
+  "roles": [
+    [
+      "Food pantry",
+      "Saturday mornings"
+    ],
+    [
+      "Kids’ church",
+      "Sunday mornings, background check needed"
+    ],
+    [
+      "Welcome team",
+      "Greet people on Sundays"
+    ],
+    [
+      "Tutoring",
+      "Tuesday evenings, grades 3–8"
+    ],
+    [
+      "Music & tech",
+      "Sound, slides and the band"
+    ]
+  ],
+  "funds": [
+    "Where it’s needed most",
+    "Food pantry",
+    "Youth programs",
+    "Building fund"
+  ],
+  "team": [
+    [
+      "Pastor Grace Owens",
+      "Lead pastor",
+      "Has led Gather for twelve years."
+    ],
+    [
+      "David Kim",
+      "Community director",
+      "Runs the pantry and tutoring."
+    ],
+    [
+      "Ruth Adeyemi",
+      "Children & youth",
+      "Makes Sundays fun for kids."
+    ]
+  ],
+  "story": "Gather began in a living room in 1998. Today we meet in the old Elm Street school, and most of our week happens outside Sunday: dinners, the pantry and after-school tutoring.",
+  "faq": [
+    [
+      "What should I expect on my first visit?",
+      "A friendly welcome, about an hour of music and a message, and coffee after."
+    ],
+    [
+      "Is there something for my kids?",
+      "Yes, kids’ church runs during both services."
+    ],
+    [
+      "Is there parking?",
+      "A free lot behind the building and street parking on Elm."
+    ]
+  ],
+  "features": [
+    [
+      "Events calendar",
+      "Filter by type and RSVP in one tap."
+    ],
+    [
+      "Online giving",
+      "One-time or monthly, to the fund of their choice."
+    ],
+    [
+      "Volunteer sign-up",
+      "Pick roles and get matched."
+    ],
+    [
+      "Visit us page",
+      "Service times, parking and what to expect."
+    ],
+    [
+      "Warm, welcoming look",
+      "Feels like walking in the door."
+    ],
+    [
+      "Leadership profiles",
+      "Put faces to the community."
+    ]
+  ]
+};
+
+mountSite(SITE, CONTENT);
+</script>
+</body>
+</html>
