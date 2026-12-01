@@ -376,6 +376,9 @@ kbd{font:600 12px Inter,sans-serif;border:1px solid var(--line);border-bottom-wi
 #admList{max-height:none;overflow:visible;padding-right:0}
 .sitelist .sdesc{flex-basis:100%;padding:2px 0 4px 52px}.sdesc p{margin:4px 0 0;max-width:900px;font-size:15px;line-height:1.55}.sdesc .smeta{color:var(--mute);font-size:13px;margin:0}
 @media(max-width:600px){.sitelist .sdesc{padding-left:0}}
+.sthumb{display:block;width:84px;height:60px;flex:none;border-radius:10px;overflow:hidden;border:1px solid var(--line);position:relative}
+.sthumb .s-art{border-radius:0}.sthumb:hover{outline:2px solid var(--blue)}
+.sitelist .sdesc{padding-left:96px}
 </style>
 </head>
 <body>
@@ -1564,7 +1567,7 @@ function uniqueId(name){let b=slug(name)||'site';if(RESERVED.includes(b)||b.star
 function listHTML(){
   if(!SITES.length)return '<p class="note" style="margin-top:14px">No sites yet. Add one with the form.</p>';
   return `<ul class="sitelist">${SITES.map(s=>`<li>
-    <div class="who"><span class="sw" style="background:${s.bg};box-shadow:inset -14px 0 0 ${s.acc}"></span><div><strong>${esc(s.name)}</strong><small>${esc(s.cat)} · ${money(s.diy)} / ${money(s.done)}</small></div></div>
+    <div class="who"><a class="sthumb" href="#edit-${s.id}" aria-label="Change ${esc(s.name)}’s pictures">${art(s,'hero','',60)}</a><div><strong>${esc(s.name)}</strong><small>${esc(s.cat)} · ${money(s.diy)} / ${money(s.done)}</small></div></div>
     <div class="acts"><a class="btn sm" href="#${s.id}">View</a><a class="btn sm primary" href="#edit-${s.id}">Customize</a><button class="btn sm" data-edit="${s.id}">Settings</button><button class="btn sm danger" data-del="${s.id}">Delete</button></div>
     <div class="sdesc"><p class="smeta">${esc(s.niche)}${s.niche?' · ':''}${s.pages.length} pages: ${esc(s.pages.join(', '))} · Delivered in ${esc(s.days)} days</p>${s.about?`<p>${esc(s.about)}</p>`:'<p class="note">No description yet. Add one with Settings.</p>'}</div>
     ${confirmDel===s.id?`<div class="confirm" role="alert"><span>Delete <strong>${esc(s.name)}</strong> from the shop? This can’t be undone.</span><button class="btn sm danger solid" data-delyes="${s.id}">Yes, delete</button><button class="btn sm" data-delno>Cancel</button></div>`:''}
