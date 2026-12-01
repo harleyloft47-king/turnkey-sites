@@ -373,6 +373,9 @@ body.c-sharp .card,body.c-sharp .perk,body.c-sharp .panel,body.c-sharp .tcard,bo
 .phint{position:absolute;left:8px;right:8px;bottom:8px;background:var(--blue);color:var(--blueInk);font:600 13px Inter,sans-serif;padding:6px 10px;border-radius:999px;text-align:center}
 kbd{font:600 12px Inter,sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 5px;background:var(--card)}
 #tPhotoPaste[aria-pressed=true]{border-color:var(--blue);color:var(--blue)}
+#admList{max-height:none;overflow:visible;padding-right:0}
+.sitelist .sdesc{flex-basis:100%;padding:2px 0 4px 52px}.sdesc p{margin:4px 0 0;max-width:900px;font-size:15px;line-height:1.55}.sdesc .smeta{color:var(--mute);font-size:13px;margin:0}
+@media(max-width:600px){.sitelist .sdesc{padding-left:0}}
 </style>
 </head>
 <body>
@@ -1563,6 +1566,7 @@ function listHTML(){
   return `<ul class="sitelist">${SITES.map(s=>`<li>
     <div class="who"><span class="sw" style="background:${s.bg};box-shadow:inset -14px 0 0 ${s.acc}"></span><div><strong>${esc(s.name)}</strong><small>${esc(s.cat)} · ${money(s.diy)} / ${money(s.done)}</small></div></div>
     <div class="acts"><a class="btn sm" href="#${s.id}">View</a><a class="btn sm primary" href="#edit-${s.id}">Customize</a><button class="btn sm" data-edit="${s.id}">Settings</button><button class="btn sm danger" data-del="${s.id}">Delete</button></div>
+    <div class="sdesc"><p class="smeta">${esc(s.niche)}${s.niche?' · ':''}${s.pages.length} pages: ${esc(s.pages.join(', '))} · Delivered in ${esc(s.days)} days</p>${s.about?`<p>${esc(s.about)}</p>`:'<p class="note">No description yet. Add one with Settings.</p>'}</div>
     ${confirmDel===s.id?`<div class="confirm" role="alert"><span>Delete <strong>${esc(s.name)}</strong> from the shop? This can’t be undone.</span><button class="btn sm danger solid" data-delyes="${s.id}">Yes, delete</button><button class="btn sm" data-delno>Cancel</button></div>`:''}
   </li>`).join('')}</ul>`;
 }
@@ -1600,8 +1604,8 @@ function admin(){
     </div>
     <div style="display:grid;gap:24px">
       <div class="panel"><h2>Preview</h2><div class="pvwrap" id="livePv"></div></div>
-      <div class="panel"><h2>In the shop <span class="note" style="font:500 16px Inter">(${SITES.length})</span></h2><div id="admList">${listHTML()}</div></div>
     </div>
+    <div class="panel" style="grid-column:1/-1"><h2>In the shop <span class="note" style="font:500 16px Inter">(${SITES.length})</span></h2><div id="admList">${listHTML()}</div></div>
   </section>`;
 }
 function bindAdmin(){
