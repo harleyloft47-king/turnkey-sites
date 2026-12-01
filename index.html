@@ -358,6 +358,15 @@ body.c-sharp .card,body.c-sharp .perk,body.c-sharp .panel,body.c-sharp .tcard,bo
 #admList,#teamList{max-height:min(560px,62vh);overflow-y:auto;overscroll-behavior:contain;padding-right:6px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 #admList::-webkit-scrollbar,#teamList::-webkit-scrollbar{width:10px}#admList::-webkit-scrollbar-thumb,#teamList::-webkit-scrollbar-thumb{background:var(--line);border-radius:10px;border:3px solid var(--card)}
 .adm{padding-bottom:56px}
+.s-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.etabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin:22px 0 22px}.etabs button{min-height:46px;padding:0 18px;border:0;background:none;color:var(--mute);font:600 16px Inter,sans-serif;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}.etabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--blue)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:16px;margin-top:16px}
+.pslot{background:var(--bg);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}.pslot p{margin:0;font-size:14px;font-weight:600}.pslot.busy{opacity:.5;pointer-events:none}
+.pthumb{border-radius:10px;overflow:hidden}.pacts{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}.pacts label{position:relative}
+.efs{border:0;padding:0 0 22px;margin:0 0 22px;border-bottom:1px solid var(--line)}.efs legend{font:700 20px 'Space Grotesk',sans-serif;margin-bottom:12px;padding:0}
+#wordsForm label{display:grid;gap:5px;font-size:13px;font-weight:600}#wordsForm input,#wordsForm textarea{font:15px Inter,sans-serif;min-height:42px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+.erow{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:10px}.erow>label{flex:1 1 160px}.erow>label.ewide{flex:3 1 260px}.egroup{background:var(--bg);border-radius:12px;padding:12px;margin:12px 0}
+.esave{display:flex;flex-wrap:wrap;gap:10px;position:sticky;bottom:0;background:var(--card);padding:14px 0 4px}
 </style>
 </head>
 <body>
@@ -398,7 +407,7 @@ const money=n=>'$'+Math.round(n).toLocaleString('en-US');
 const hex=(v,d)=>/^#[0-9a-f]{6}$/i.test(String(v))?v:d;
 const str=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'';
 const num=(v,d)=>{const x=Number(v);return Number.isFinite(x)&&x>=0?x:d};
-let FROMFILES=false,SITES=[],status='loading',db=null,canEdit=false,editing=null,confirmDel=null;
+let CUSTOM={},FROMFILES=false,SITES=[],status='loading',db=null,canEdit=false,editing=null,confirmDel=null;
 let st={cat:'All',q:'',sort:'featured',plan:{}};
 try{Object.assign(st,JSON.parse(localStorage.getItem('turnkey')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('turnkey',JSON.stringify({cat:st.cat,sort:st.sort,plan:st.plan}))}catch(e){}};
@@ -507,7 +516,7 @@ function generic(s){
    faq:[['How do I book?','Use the booking page or give us a call.'],['Where are you?','See our contact page for directions.'],['What does it cost?','Prices are on our services page.']],
    features:[['Clear services','Show what you offer and what it costs.'],['Online booking','Customers pick a date and time.'],['About page','Tell your story.'],['Contact form','Leads straight to your inbox.'],['Mobile-ready','Works on any phone.'],['Search-friendly','Basic SEO set up.']]};
 }
-const content=s=>C[s.id]||generic(s);
+const content=s=>{const b=C[s.id]||generic(s);const o=CUSTOM[s.id]&&CUSTOM[s.id].content;return o?{...b,...o}:b};
 
 /* original illustrations for the Smile demo */
 const TOOTH='M-40,-35C-40,-55-20,-60 0,-50C20,-60 40,-55 40,-35C40,-10 32,5 28,30C25,50 15,55 12,35C9,18-9,18-12,35C-15,55-25,50-28,30C-32,5-40,-10-40,-35Z';
@@ -624,6 +633,7 @@ function demoState(s){
 }
 function hash(str){let h=0;for(const ch of str)h=(h*31+ch.charCodeAt(0))|0;return Math.abs(h)}
 function art(s,seed,label,h){
+  const ph=typeof photoFor==='function'&&photoFor(s,seed);if(ph)return `<div class="s-art" style="height:${h||200}px" role="img" aria-label="${esc(label||'Photo')}">${photoImg(ph,'')}${label?`<span class="s-artlab">${esc(label)}</span>`:''}</div>`;
   const pic=PICS[s.id]&&PICS[s.id](seed);
   if(pic)return `<div class="s-art" style="height:${h||200}px" role="img" aria-label="${esc(label||'Illustration')}">${pic}</div>`;
   const r=hash(s.id+seed),x=20+r%60,y=20+(r>>3)%60,a=(r>>5)%180,sz=14+(r>>7)%22;
@@ -1380,7 +1390,7 @@ function redraw(s,top){const y=window.scrollY;$('#view').innerHTML=demo(s);windo
 
 
 function norm(d){
-  if(!/^[a-z0-9-]{1,40}$/.test(d.id)||RESERVED.includes(d.id)||d.id.startsWith('demo-'))return null;
+  if(!/^[a-z0-9-]{1,40}$/.test(d.id)||RESERVED.includes(d.id)||d.id.startsWith('demo-')||d.id.startsWith('edit-'))return null;
   const x=d.data()||{};
   const pages=(Array.isArray(x.pages)?x.pages:[]).map(p=>str(p,40)).filter(Boolean).slice(0,10);
   const s={id:d.id,name:str(x.name,60)||'Untitled',niche:str(x.niche,80),cat:str(x.cat,30)||'Other',
@@ -1405,7 +1415,7 @@ function mock(s,size){
   }
   return `<div class="chrome"><span></span><span></span><span></span><em>${esc(s.id||'your-site')}.yourbusiness.com</em></div>
   <div style="position:relative;background:${s.bg};color:${s.ink};padding:${pad};height:${h};overflow:hidden;font-family:Inter,sans-serif">
-    ${PICS[s.id]&&!full?`<div style="position:absolute;right:${big?36:14}px;top:${big?84:size==='hero'?46:42}px;bottom:${big?36:14}px;width:44%;border-radius:${big?14:8}px;overflow:hidden">${PICS[s.id]('hero')}</div>`:''}
+    ${(PICS[s.id]||photoFor(s,'hero'))&&!full?`<div style="position:absolute;right:${big?36:14}px;top:${big?84:size==='hero'?46:42}px;bottom:${big?36:14}px;width:44%;border-radius:${big?14:8}px;overflow:hidden">${photoFor(s,'hero')?photoImg(photoFor(s,'hero'),''):PICS[s.id]('hero')}</div>`:''}
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:${big||full?14:10}px"><strong style="font-family:${s.font};font-size:${big||full?20:14}px">${esc(s.name)}</strong><div style="display:flex;gap:${big||full?18:9}px">${nav}</div></div>
     <div style="font-family:${s.font};font-size:${hs};line-height:1.05;margin-top:${full?72:big?64:22}px;max-width:${full?'14ch':'12ch'};letter-spacing:-.01em">${esc(s.head)}</div>
     <div style="display:inline-block;margin-top:${big||full?32:16}px;background:${s.acc};color:${s.bg};border-radius:999px;padding:${big||full?'12px 22px':'6px 12px'};font-size:${big||full?15:10}px;font-weight:600">${esc(s.cta)}</div>
@@ -1541,12 +1551,12 @@ function toSite(v,id){
   return {id:id||slug(v.name)||'new-site',name:v.name||'Site name',niche:v.niche,cat:v.cat,diy:+v.diy||0,done:+v.done||0,days:+v.days||5,bg:hex(v.bg,'#EEF1F6'),ink:hex(v.ink,'#16161A'),acc:hex(v.acc,'#2F4BFF'),font:FONTS[v.font]||FONTS.sans,head:v.head||v.name||'Your headline here',cta:v.cta||'Learn more',pages:String(v.pages).split(',').map(p=>p.trim()).filter(Boolean)};
 }
 function slug(n){return String(n).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,32)}
-function uniqueId(name){let b=slug(name)||'site';if(RESERVED.includes(b)||b.startsWith('demo'))b+='-site';let id=b,i=2;while(SITES.some(s=>s.id===id))id=b+'-'+i++;return id}
+function uniqueId(name){let b=slug(name)||'site';if(RESERVED.includes(b)||b.startsWith('demo')||b.startsWith('edit'))b+='-site';let id=b,i=2;while(SITES.some(s=>s.id===id))id=b+'-'+i++;return id}
 function listHTML(){
   if(!SITES.length)return '<p class="note" style="margin-top:14px">No sites yet. Add one with the form.</p>';
   return `<ul class="sitelist">${SITES.map(s=>`<li>
     <div class="who"><span class="sw" style="background:${s.bg};box-shadow:inset -14px 0 0 ${s.acc}"></span><div><strong>${esc(s.name)}</strong><small>${esc(s.cat)} · ${money(s.diy)} / ${money(s.done)}</small></div></div>
-    <div class="acts"><a class="btn sm" href="#${s.id}">View</a><button class="btn sm" data-edit="${s.id}">Edit</button><button class="btn sm danger" data-del="${s.id}">Delete</button></div>
+    <div class="acts"><a class="btn sm" href="#${s.id}">View</a><a class="btn sm primary" href="#edit-${s.id}">Customize</a><button class="btn sm" data-edit="${s.id}">Settings</button><button class="btn sm danger" data-del="${s.id}">Delete</button></div>
     ${confirmDel===s.id?`<div class="confirm" role="alert"><span>Delete <strong>${esc(s.name)}</strong> from the shop? This can’t be undone.</span><button class="btn sm danger solid" data-delyes="${s.id}">Yes, delete</button><button class="btn sm" data-delno>Cancel</button></div>`:''}
   </li>`).join('')}</ul>`;
 }
@@ -1867,6 +1877,118 @@ function bindThemeAdmin(){
     catch(e){s.disabled=false;s.textContent='Save look';toast('Couldn’t save. Try again.')}};
 }
 
+/* ---------- per-site customizing (photos + words) ---------- */
+const sRows=(v,n,max)=>Array.isArray(v)?v.filter(r=>Array.isArray(r)).slice(0,40).map(r=>Array.from({length:n},(_,i)=>str(r[i],max[i]||300))):null;
+function cleanContent(o){
+  if(!o||typeof o!=='object')return null;const out={};
+  for(const [k,m] of [['biz',80],['phone',40],['addr',120],['intro',600],['story',800],['emergency',120],['offerLabel',40]])if(typeof o[k]==='string'&&o[k].trim())out[k]=str(o[k],m);
+  const hr=sRows(o.hours,2,[30,40]);if(hr&&hr.length)out.hours=hr;
+  const hl=sRows(o.highlights,2,[60,160]);if(hl&&hl.length)out.highlights=hl;
+  const tm=sRows(o.team,3,[60,60,300]);if(tm&&tm.length)out.team=tm;
+  const fq=sRows(o.faq,2,[160,500]);if(fq&&fq.length)out.faq=fq;
+  const rv=sRows(o.reviews,3,[40,40,300]);if(rv&&rv.length)out.reviews=rv;
+  if(Array.isArray(o.offer)){const of=o.offer.slice(0,8).map(g=>({g:str(g&&g.g,40)||'Services',items:sRows(g&&g.items,3,[80,200,40])||[]})).filter(g=>g.items.length);if(of.length)out.offer=of}
+  if(Array.isArray(o.plans)){const pl=o.plans.slice(0,6).filter(Array.isArray).map(p=>[str(p[0],60),str(p[1],30),str(p[2],30),(Array.isArray(p[3])?p[3]:[]).map(f=>str(f,120)).filter(Boolean).slice(0,10)]);if(pl.length)out.plans=pl}
+  return out;
+}
+function photoFor(s,seed){
+  const P=(CUSTOM[s.id]&&CUSTOM[s.id].photos)||{};if(P[seed])return P[seed];
+  const m=/^f(\d)$/.exec(seed);if(m){let n=+m[1];const of=content(s).offer||[];for(let g=0;g<of.length;g++){if(n<of[g].items.length)return P['o'+g+n]||'';n-=of[g].items.length}}
+  return '';
+}
+const photoImg=(id,alt)=>`<img class="s-photo" src="/_blob/${esc(id)}" alt="${esc(alt||'')}" loading="lazy">`;
+function photoSlots(s){
+  const c=content(s),kinds=s.pages.map(p=>kindOf(p,c)),out=[['hero','Homepage main picture'],['story','Homepage “About us” picture']];
+  if(kinds.includes('about'))out.push(['about','About page picture']);
+  (c.offer||[]).forEach((g,gi)=>g.items.forEach((it,i)=>out.push(['o'+gi+i,`${g.g}: ${it[0]}`])));
+  (c.listings||[]).forEach((l,i)=>out.push(['l'+i,'Listing: '+l.t]));
+  (c.events||[]).forEach((e,i)=>out.push(['e'+i,'Event: '+e[1]]));
+  (c.ba||[]).forEach((b,i)=>{out.push(['bb'+i,'Before: '+b[0]]);out.push(['ba'+i,'After: '+b[0]])});
+  if(kinds.includes('gallery')){(c.gallery||['Recent work','Details','Behind the scenes']).forEach((g,gi)=>{for(let i=0;i<4;i++)out.push(['g'+gi+i,`Gallery: ${g} ${i+1}`])})}
+  if(kinds.includes('resources'))(c.articles||[['Getting started'],['Our process']]).forEach((a,i)=>out.push(['a'+i,'Article: '+a[0]]));
+  (c.team||[]).forEach((t,i)=>out.push(['t'+i,'Team: '+t[0]]));
+  if(kinds.includes('donate'))out.push(['give','Donate page picture']);
+  if(kinds.includes('volunteer'))out.push(['vol','Volunteer page picture']);
+  if(kinds.some(k=>['contact','areas','week'].includes(k)))out.push(['map','Map picture']);
+  return out;
+}
+async function shrinkFree(file){
+  const url=URL.createObjectURL(file);
+  try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+    const sc=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight)),W=Math.round(img.naturalWidth*sc),H=Math.round(img.naturalHeight*sc);
+    const cv=document.createElement('canvas');cv.width=W;cv.height=H;const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,W,H);cx.drawImage(img,0,0,W,H);
+    return await new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(new Error('encode')),'image/jpeg',.86));
+  }finally{URL.revokeObjectURL(url)}
+}
+let EDIT=null,customQ=Promise.resolve();
+const saveCustom=(id,doc)=>customQ=customQ.then(()=>db.doc('custom/'+id).set(doc));
+function customDoc(id){const x=CUSTOM[id]||{};return {photos:{...(x.photos||{})},...(x.content?{content:x.content}:{})}}
+function editableFrom(c){const o={biz:c.biz||'',phone:c.phone||'',addr:c.addr||'',intro:c.intro||'',story:c.story||'',hours:(c.hours||[]).map(r=>[...r]),highlights:(c.highlights||[]).map(r=>[...r]),team:(c.team||[]).map(r=>[...r]),faq:(c.faq||[]).map(r=>[...r])};
+  if(c.emergency!==undefined)o.emergency=c.emergency;if(c.offer){o.offerLabel=c.offerLabel||'Services';o.offer=c.offer.map(g=>({g:g.g,items:g.items.map(r=>[...r])}))}
+  if(c.plans)o.plans=c.plans.map(p=>[p[0],p[1],p[2],[...(p[3]||[])]]);if(c.reviews)o.reviews=c.reviews.map(r=>[...r]);return o}
+function setPath(o,path,val){const k=path.split('.');let t=o;for(let i=0;i<k.length-1;i++)t=t[isNaN(k[i])?k[i]:+k[i]];const last=k[k.length-1];t[isNaN(last)?last:+last]=val}
+function syncDraft(){document.querySelectorAll('#wordsForm [data-k]').forEach(el=>{const p=el.dataset.k;setPath(EDIT.draft,p,el.dataset.lines?el.value.split('\n').map(x=>x.trim()).filter(Boolean):el.value)})}
+function rowsUI(key,rows,cols,title,blank,note){
+  return `<fieldset class="efs"><legend>${title}</legend>${note?`<p class="note" style="margin:0 0 10px">${note}</p>`:''}${rows.map((r,i)=>`<div class="erow">${cols.map((c,j)=>c.area?`<label class="ewide">${c.l}<textarea data-k="${key}.${i}.${j}" rows="2">${esc(r[j]||'')}</textarea></label>`:`<label>${c.l}<input data-k="${key}.${i}.${j}" value="${esc(r[j]||'')}"></label>`).join('')}<button type="button" class="btn sm danger" data-del="${key}.${i}" aria-label="Remove ${esc(title)} row ${i+1}">Remove</button></div>`).join('')}
+  <button type="button" class="btn sm" data-add="${key}" data-blank='${esc(JSON.stringify(blank))}'>+ Add</button></fieldset>`;
+}
+function wordsUI(){
+  const d=EDIT.draft;
+  return `<form id="wordsForm" class="panel" novalidate>
+   <fieldset class="efs"><legend>Business details</legend><div class="fgrid">
+    <label>Business name<input data-k="biz" value="${esc(d.biz)}"></label><label>Phone<input data-k="phone" value="${esc(d.phone)}"></label>
+    <label class="full">Address<input data-k="addr" value="${esc(d.addr)}"></label>
+    ${d.emergency!==undefined?`<label class="full">Emergency banner<input data-k="emergency" value="${esc(d.emergency)}"></label>`:''}
+    <label class="full">Homepage intro<textarea data-k="intro" rows="3">${esc(d.intro)}</textarea></label>
+    <label class="full">Your story (About us)<textarea data-k="story" rows="3">${esc(d.story)}</textarea></label></div></fieldset>
+   ${rowsUI('hours',d.hours,[{l:'Day(s)'},{l:'Hours'}],'Opening hours',['',''])}
+   ${rowsUI('highlights',d.highlights,[{l:'Title'},{l:'Text',area:1}],'Homepage highlights',['',''],'The numbered points under the main picture.')}
+   ${d.offer?`<fieldset class="efs"><legend>Services and prices</legend><label style="max-width:320px">Menu title<input data-k="offerLabel" value="${esc(d.offerLabel)}"></label>
+     ${d.offer.map((g,gi)=>`<div class="egroup"><div class="erow"><label>Section name<input data-k="offer.${gi}.g" value="${esc(g.g)}"></label><button type="button" class="btn sm danger" data-del="offer.${gi}">Remove section</button></div>
+     ${g.items.map((it,i)=>`<div class="erow"><label>Name<input data-k="offer.${gi}.items.${i}.0" value="${esc(it[0])}"></label><label class="ewide">Description<input data-k="offer.${gi}.items.${i}.1" value="${esc(it[1])}"></label><label>Price<input data-k="offer.${gi}.items.${i}.2" value="${esc(it[2])}"></label><button type="button" class="btn sm danger" data-del="offer.${gi}.items.${i}">Remove</button></div>`).join('')}
+     <button type="button" class="btn sm" data-add="offer.${gi}.items" data-blank='["","",""]'>+ Add item</button></div>`).join('')}
+     <button type="button" class="btn sm" data-add="offer" data-blank='{"g":"New section","items":[["","",""]]}'>+ Add section</button></fieldset>`:''}
+   ${d.plans?`<fieldset class="efs"><legend>Packages</legend>${d.plans.map((p,i)=>`<div class="erow"><label>Name<input data-k="plans.${i}.0" value="${esc(p[0])}"></label><label>Price<input data-k="plans.${i}.1" value="${esc(p[1])}"></label><label>Per<input data-k="plans.${i}.2" value="${esc(p[2])}"></label><label class="ewide">What’s included (one per line)<textarea data-k="plans.${i}.3" data-lines="1" rows="3">${esc(p[3].join('\n'))}</textarea></label><button type="button" class="btn sm danger" data-del="plans.${i}">Remove</button></div>`).join('')}<button type="button" class="btn sm" data-add="plans" data-blank='["New package","$0","",["Feature"]]'>+ Add package</button></fieldset>`:''}
+   ${rowsUI('team',d.team,[{l:'Name'},{l:'Role'},{l:'Short bio',area:1}],'Team',['','',''],'Add each person’s photo on the Pictures tab.')}
+   ${d.reviews?rowsUI('reviews',d.reviews,[{l:'Name'},{l:'Area or job'},{l:'Review',area:1}],'Reviews',['','',''],'Use real reviews from your customers.'):''}
+   ${rowsUI('faq',d.faq,[{l:'Question'},{l:'Answer',area:1}],'Questions (FAQ)',['',''])}
+   <div class="esave"><button class="btn primary" type="submit" id="wordsSave">Save words &amp; prices</button><button class="btn" type="button" id="wordsReset">Restore the original words</button></div>
+  </form>`;
+}
+function picsUI(s){
+  const can=!!assetsNS;
+  return `<div class="panel">${can?'':'<p class="err">Photo uploads are only available to the shop owner on this page.</p>'}<p class="note" style="margin-top:0">Upload a photo to replace any picture. Large photos are shrunk automatically and cropped to fit each spot. Landscape photos work best.</p>
+  <div class="pgrid">${photoSlots(s).map(([seed,label])=>{const has=!!(((CUSTOM[s.id]||{}).photos||{})[seed]);return `<div class="pslot"><div class="pthumb">${art(s,seed,'',150)}</div><p>${esc(label)}</p><div class="pacts">${can?`<label class="btn sm">${has?'Replace':'Upload photo'}<input type="file" accept="image/*" class="vh" data-up="${seed}"></label>`:''}${has&&can?`<button class="btn sm" data-reset="${seed}">Use illustration</button>`:''}</div></div>`}).join('')}</div></div>`;
+}
+function editPage(s){
+  return `<div class="wrap" style="padding-top:28px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end"><div><p class="kicker" style="margin:0 0 6px">Customize</p><h1 style="font-size:clamp(30px,4vw,44px)">${esc(s.name)} <span class="note" style="font:500 18px Inter">${esc(content(s).biz||'')}</span></h1></div>
+  <div style="display:flex;flex-wrap:wrap;gap:8px"><a class="btn" href="#demo-${s.id}">Open live demo</a><a class="btn" href="#admin">Back to admin</a></div></div>
+  <div class="wrap"><div class="etabs" role="tablist"><button role="tab" aria-selected="${EDIT.tab==='pics'}" data-tab="pics">Pictures</button><button role="tab" aria-selected="${EDIT.tab==='words'}" data-tab="words">Words &amp; prices</button></div></div>
+  <section class="wrap" style="padding-bottom:80px" id="editBody">${EDIT.tab==='pics'?picsUI(s):wordsUI()}</section>`;
+}
+function bindEdit(s){
+  const v=$('#view');
+  v.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{if(EDIT.tab==='words')syncDraft();EDIT.tab=b.dataset.tab;v.innerHTML=editPage(s);bindEdit(s)});
+  const body=$('#editBody');
+  if(EDIT.tab==='pics'){
+    body.querySelectorAll('[data-up]').forEach(inp=>inp.onchange=async()=>{const f=inp.files&&inp.files[0];if(!f)return;if(!/^image\//.test(f.type)){toast('Please choose a JPG or PNG');return}
+      const slot=inp.closest('.pslot');slot.classList.add('busy');
+      try{const blob=await shrinkFree(f);const up=await assetsNS.upload(blob);const doc=customDoc(s.id);doc.photos[inp.dataset.up]=up.id;CUSTOM[s.id]={...(CUSTOM[s.id]||{}),photos:doc.photos};await saveCustom(s.id,doc);toast('Photo saved');body.innerHTML=picsUI(s);bindEdit(s)}
+      catch(e){slot.classList.remove('busy');toast('Upload failed. Try a smaller JPG or PNG.')}});
+    body.querySelectorAll('[data-reset]').forEach(b=>b.onclick=async()=>{const doc=customDoc(s.id);delete doc.photos[b.dataset.reset];CUSTOM[s.id]={...(CUSTOM[s.id]||{}),photos:doc.photos};try{await saveCustom(s.id,doc);toast('Back to the illustration');body.innerHTML=picsUI(s);bindEdit(s)}catch(e){toast('Couldn’t save. Try again.')}});
+  }else{
+    const f=$('#wordsForm');
+    f.onclick=e=>{const t=e.target.closest('button');if(!t)return;
+      if(t.dataset.add){syncDraft();const k=t.dataset.add.split('.');let arr=EDIT.draft;for(const p of k)arr=arr[isNaN(p)?p:+p];arr.push(JSON.parse(t.dataset.blank));body.innerHTML=wordsUI();bindEdit(s)}
+      else if(t.dataset.del){syncDraft();const k=t.dataset.del.split('.');const idx=+k.pop();let arr=EDIT.draft;for(const p of k)arr=arr[isNaN(p)?p:+p];arr.splice(idx,1);body.innerHTML=wordsUI();bindEdit(s)}};
+    f.onsubmit=async e=>{e.preventDefault();syncDraft();const b=$('#wordsSave');b.disabled=true;b.textContent='Saving…';
+      const doc=customDoc(s.id);doc.content=cleanContent(EDIT.draft);
+      try{await saveCustom(s.id,doc);CUSTOM[s.id]={...(CUSTOM[s.id]||{}),content:doc.content};toast('Words & prices saved');b.disabled=false;b.textContent='Save words & prices'}
+      catch(x){b.disabled=false;b.textContent='Save words & prices';toast('Couldn’t save. Try again.')}};
+    $('#wordsReset').onclick=async()=>{const doc=customDoc(s.id);delete doc.content;try{await saveCustom(s.id,doc);const x={...(CUSTOM[s.id]||{})};delete x.content;CUSTOM[s.id]=x;EDIT.draft=editableFrom(content(s));body.innerHTML=wordsUI();bindEdit(s);toast('Original words restored')}catch(e2){toast('Couldn’t save. Try again.')}};
+  }
+}
+
 /* ---------- routing ---------- */
 let current='';
 function view(){
@@ -1874,6 +1996,10 @@ function view(){
   if(id!=='admin'&&themeDraft){themeDraft=null;applyTheme(THEME)}
   if(id.startsWith('demo-')){const s=SITES.find(x=>x.id===id.slice(5));if(s){document.body.classList.add('demo-mode');current='demo:'+s.id;v.innerHTML=demo(s);bindDemo(s);document.title=s.name+' demo · Turnkey Sites';window.scrollTo(0,0);return}}
   document.body.classList.remove('demo-mode');v.onclick=v.oninput=v.onsubmit=null;
+  if(id.startsWith('edit-')){const s=SITES.find(x=>x.id===id.slice(5));document.body.classList.remove('demo-mode');
+    if(!s||!canEdit||!db){current='edit';v.innerHTML=`<section class="wrap band"><div class="empty">${status==='loading'||status==='slow'?'Loading…':!canEdit||!db?'Only the shop owner can customize sites.':'That site isn’t in the shop.'} <a href="#admin">Back to admin</a></div></section>`;return}
+    if(!EDIT||EDIT.id!==s.id)EDIT={id:s.id,tab:'pics',draft:editableFrom(content(s))};
+    current='edit:'+s.id;v.innerHTML=editPage(s);bindEdit(s);document.title='Customize '+s.name+' · Turnkey Sites';window.scrollTo(0,0);return}
   if(id==='team'){document.body.classList.remove('demo-mode');current='team';v.innerHTML=teamPage();bindTeam();document.title='Our team · Turnkey Sites';window.scrollTo(0,0);return}
   if(id==='custom'){document.body.classList.remove('demo-mode');current='custom';v.innerHTML=customPage();bindCustom();document.title='Custom websites · Turnkey Sites';window.scrollTo(0,0);return}
   if(id==='admin'){current='admin';const full=canEdit&&db&&status==='ready';v.innerHTML=admin()+(full?teamAdmin()+themeAdmin():'');bindAdmin();bindList();bindTeamAdmin();bindThemeAdmin();v.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{const t=document.getElementById(b.dataset.jump);if(t)t.scrollIntoView()});document.title='Admin · Turnkey Sites';return}
@@ -1941,6 +2067,8 @@ view();
   if(canEdit){try{assetsNS=await window.claude.use('assets')}catch(e){assetsNS=null}if(current==='admin'&&$('#teamForm')){current='';view()}}
   if(!db){loadThemeLocal();loadTeam();if(!(await loadLocal())){status='nodb';onData()}return}
   db.doc('settings/theme').onSnapshot(sn=>{THEME=sn.exists?normTheme(sn.data()):null;if(!themeDraft)applyTheme(THEME)},()=>{});
+  db.collection('custom').onSnapshot(snap=>{const n={};snap.docs.forEach(d=>{if(!/^[a-z0-9-]{1,40}$/.test(d.id))return;const x=d.data()||{};const ph={};if(x.photos&&typeof x.photos==='object')for(const [k,val] of Object.entries(x.photos))if(/^[a-z0-9]{1,8}$/.test(k)&&typeof val==='string'&&/^[A-Za-z0-9_-]{4,120}$/.test(val))ph[k]=val;n[d.id]={photos:ph,content:cleanContent(x.content)}});CUSTOM=n;
+    if(current==='home'){const g=$('#grid');if(g){g.innerHTML=gridHTML();bindClear()}}else if(current.startsWith('site:'))view();else if(current.startsWith('edit:')&&EDIT&&EDIT.tab==='pics'){const s=SITES.find(x=>'edit:'+x.id===current),b=$('#editBody');if(s&&b){b.innerHTML=picsUI(s);bindEdit(s)}}},()=>{});
   db.collection('team').onSnapshot(snap=>{TEAM=sortTeam(snap.docs.map(normMember).filter(Boolean));teamStatus='ready';onTeam()},()=>{loadTeam()});
   const timer=setTimeout(()=>{if(status==='loading'){status='slow';onData()}},10000);
   db.collection('sites').onSnapshot(snap=>{
