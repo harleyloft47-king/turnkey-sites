@@ -385,6 +385,28 @@ kbd{font:600 12px Inter,sans-serif;border:1px solid var(--line);border-bottom-wi
 .lockic{width:72px;height:72px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--blue)}
 .spin{width:28px;height:28px;margin:22px auto 0;border-radius:50%;border:3px solid var(--line);border-top-color:var(--blue);animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 .ownerchip{display:inline-block;background:var(--soft);color:var(--ink);font-weight:600;font-size:13px;padding:3px 10px;border-radius:999px;margin-right:8px}
+.trybtn{border-color:var(--blue);color:var(--blue)}
+.trywrap{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);height:100vh}
+.tryed{overflow-y:auto;background:var(--card);border-right:1px solid var(--line);padding:18px 18px 0;display:flex;flex-direction:column;gap:6px}
+.trypv{overflow-y:auto;background:var(--well);position:relative}.trypv .dstage{min-height:0}
+.tedhead h2{font-size:26px;margin:10px 0 4px}.tedhead p{margin:0 0 8px;color:var(--mute);font-size:14px}.tback{color:var(--blue);font-weight:600;text-decoration:none;display:inline-flex;min-height:36px;align-items:center}
+.tsec{border-top:1px solid var(--line);padding:12px 0}.tsec summary{font:700 17px 'Space Grotesk',sans-serif;cursor:pointer;min-height:32px;list-style-position:outside}
+.tsec label{display:grid;gap:5px;font-size:13px;font-weight:600;margin-top:10px}
+.tsec input:not([type=color]):not([type=file]),.tsec textarea{font:15px Inter,sans-serif;min-height:40px;padding:8px 11px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.tsec input[type=color]{width:100%;height:40px;padding:3px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer}
+.tg2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tpals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.tpal{display:grid;gap:4px;justify-items:center;background:none;border:2px solid transparent;border-radius:12px;padding:4px;cursor:pointer;color:var(--ink);font:500 11px Inter,sans-serif;text-align:center}
+.tpal[aria-pressed=true]{border-color:var(--blue)}.tpal span{width:100%;height:34px;border-radius:8px;border:1px solid var(--line);position:relative;display:block}
+.tpal i{position:absolute;left:6px;top:8px;width:40%;height:4px;border-radius:2px}.tpal b{position:absolute;left:6px;bottom:7px;width:30%;height:8px;border-radius:4px}
+.tfonts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.tfonts button{flex:1;min-height:42px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-size:15px}.tfonts button[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 2px var(--soft)}
+.tslots{display:grid;gap:8px}.tslot{display:grid;grid-template-columns:76px 1fr auto;gap:10px;align-items:center;font-size:13px;font-weight:600;border-radius:10px;padding:4px}
+.tslot.picked{outline:2px solid var(--blue)}.tslot.drop{outline:2px dashed var(--blue)}.tslot label{margin:0;position:relative}
+.tthumb{padding:0;border:0;background:none;cursor:pointer;border-radius:8px;overflow:hidden;width:76px;display:block}.tthumb .s-art{border-radius:0}
+.tgl{margin:12px 0 0;font-weight:700;font-size:13px;color:var(--mute)}
+.tfoot{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px 0 16px;margin-top:auto;display:flex;flex-wrap:wrap;gap:8px}.tfoot .btn.primary{flex:1 1 100%}
+.trysum{background:var(--soft);border-radius:12px;padding:12px;font-size:14px}.trysum pre{margin:6px 0 0;white-space:pre-wrap;font:13px/1.5 Inter,sans-serif}
+@media(max-width:860px){.trywrap{grid-template-columns:minmax(0,1fr);height:auto}.tryed{border-right:0;border-bottom:1px solid var(--line);max-height:none}.trypv{height:85vh}.tfoot{position:static}}
 </style>
 </head>
 <body>
@@ -534,7 +556,8 @@ function generic(s){
    faq:[['How do I book?','Use the booking page or give us a call.'],['Where are you?','See our contact page for directions.'],['What does it cost?','Prices are on our services page.']],
    features:[['Clear services','Show what you offer and what it costs.'],['Online booking','Customers pick a date and time.'],['About page','Tell your story.'],['Contact form','Leads straight to your inbox.'],['Mobile-ready','Works on any phone.'],['Search-friendly','Basic SEO set up.']]};
 }
-const content=s=>{const b=C[s.id]||generic(s);const o=CUSTOM[s.id]&&CUSTOM[s.id].content;return o?{...b,...o}:b};
+const trying=s=>typeof TRY!=='undefined'&&TRY&&TRY.id===s.id&&typeof current==='string'&&current.startsWith('try:');
+const content=s=>{const b=C[s.id]||generic(s);const o=CUSTOM[s.id]&&CUSTOM[s.id].content;const m=o?{...b,...o}:b;return trying(s)?{...m,...TRY.content}:m};
 
 /* original illustrations for the Smile demo */
 const TOOTH='M-40,-35C-40,-55-20,-60 0,-50C20,-60 40,-55 40,-35C40,-10 32,5 28,30C25,50 15,55 12,35C9,18-9,18-12,35C-15,55-25,50-28,30C-32,5-40,-10-40,-35Z';
@@ -1342,7 +1365,7 @@ const MENTOR_PICS=sitePics({
 Object.assign(PICS,{torque:TORQUE_PICS,counsel:COUNSEL_PICS,paws:PAWS_PICS,stay:STAY_PICS,mentor:MENTOR_PICS});
 
 function bindDemo(s){
-  const v=$('#view');
+  const v=document.getElementById('tryPreview')||$('#view');
   v.onclick=e=>{
     const t=e.target.closest('button');if(!t||!v.contains(t))return;
     const d=D,c=content(s);
@@ -1404,11 +1427,11 @@ function bindDemo(s){
   };
 }
 function saveBook(){const f=document.querySelector('form[data-form=book]');if(!f)return;const fd=new FormData(f);for(const k of ['svc','opt','name','email'])if(fd.has(k))D.book[k]=fd.get(k)}
-function redraw(s,top){const y=window.scrollY;$('#view').innerHTML=demo(s);window.scrollTo(0,top?0:y)}
+function redraw(s,top){const tp=document.getElementById('tryPreview');if(tp){const y=tp.scrollTop;tp.innerHTML=demo(s);tp.scrollTop=top?0:y;return}const y=window.scrollY;$('#view').innerHTML=demo(s);window.scrollTo(0,top?0:y)}
 
 
 function norm(d){
-  if(!/^[a-z0-9-]{1,40}$/.test(d.id)||RESERVED.includes(d.id)||d.id.startsWith('demo-')||d.id.startsWith('edit-'))return null;
+  if(!/^[a-z0-9-]{1,40}$/.test(d.id)||RESERVED.includes(d.id)||d.id.startsWith('demo-')||d.id.startsWith('edit-')||d.id.startsWith('try-'))return null;
   const x=d.data()||{};
   const pages=(Array.isArray(x.pages)?x.pages:[]).map(p=>str(p,40)).filter(Boolean).slice(0,10);
   const s={id:d.id,name:str(x.name,60)||'Untitled',niche:str(x.niche,80),cat:str(x.cat,30)||'Other',
@@ -1550,7 +1573,7 @@ function listing(s){
         <button class="plan" data-plan="done" aria-pressed="${plan==='done'}"><span class="row"><strong>Done for you</strong><span class="price">${money(s.done)}</span></span><small>We add your content, connect your domain and launch it.</small></button>
       </div>
       <button class="btn primary" id="buy" style="width:100%;margin-top:20px;min-height:54px">Buy ${esc(s.name)} · ${money(plan==='diy'?s.diy:s.done)}</button>
-      <a class="btn" href="#demo-${s.id}" style="width:100%;margin-top:10px">Try the live demo</a>${FROMFILES?`<a class="btn" href="sites/${s.id}/" style="width:100%;margin-top:10px">Open the full website</a>`:''}
+      <a class="btn" href="#demo-${s.id}" style="width:100%;margin-top:10px">Try the live demo</a><a class="btn trybtn" href="#try-${s.id}" style="width:100%;margin-top:10px">✎ Customize it yourself</a>${FROMFILES?`<a class="btn" href="sites/${s.id}/" style="width:100%;margin-top:10px">Open the full website</a>`:''}
       <p class="note" style="margin-top:14px;text-align:center">Need something different? <a href="#custom">Get a custom website</a></p>
       <h3 style="font-size:18px;margin-top:28px">Every site includes</h3>
       <ul class="inc">${['Works on phones, tablets and desktops','Basic SEO setup and fast loading','Contact form connected to your email',plan==='done'?'Two rounds of revisions':'Setup guide and video walkthrough'].map(t=>`<li>${check}${t}</li>`).join('')}</ul>
@@ -1569,7 +1592,7 @@ function toSite(v,id){
   return {id:id||slug(v.name)||'new-site',name:v.name||'Site name',niche:v.niche,cat:v.cat,diy:+v.diy||0,done:+v.done||0,days:+v.days||5,bg:hex(v.bg,'#EEF1F6'),ink:hex(v.ink,'#16161A'),acc:hex(v.acc,'#2F4BFF'),font:FONTS[v.font]||FONTS.sans,head:v.head||v.name||'Your headline here',cta:v.cta||'Learn more',pages:String(v.pages).split(',').map(p=>p.trim()).filter(Boolean)};
 }
 function slug(n){return String(n).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,32)}
-function uniqueId(name){let b=slug(name)||'site';if(RESERVED.includes(b)||b.startsWith('demo')||b.startsWith('edit'))b+='-site';let id=b,i=2;while(SITES.some(s=>s.id===id))id=b+'-'+i++;return id}
+function uniqueId(name){let b=slug(name)||'site';if(RESERVED.includes(b)||b.startsWith('demo')||b.startsWith('edit')||b.startsWith('try'))b+='-site';let id=b,i=2;while(SITES.some(s=>s.id===id))id=b+'-'+i++;return id}
 function listHTML(){
   if(!SITES.length)return '<p class="note" style="margin-top:14px">No sites yet. Add one with the form.</p>';
   return `<ul class="sitelist">${SITES.map(s=>`<li>
@@ -1925,11 +1948,11 @@ function cleanContent(o){
   return out;
 }
 function photoFor(s,seed){
-  const P=(CUSTOM[s.id]&&CUSTOM[s.id].photos)||{};if(P[seed])return P[seed];
+  const P={...((CUSTOM[s.id]&&CUSTOM[s.id].photos)||{}),...(trying(s)?TRY.photos:{})};if(P[seed])return P[seed];
   const m=/^f(\d)$/.exec(seed);if(m){let n=+m[1];const of=content(s).offer||[];for(let g=0;g<of.length;g++){if(n<of[g].items.length)return P['o'+g+n]||'';n-=of[g].items.length}}
   return '';
 }
-const photoImg=(id,alt)=>`<img class="s-photo" src="/_blob/${esc(id)}" alt="${esc(alt||'')}" loading="lazy">`;
+const photoImg=(id,alt)=>`<img class="s-photo" src="${/^blob:/.test(id)?esc(id):'/_blob/'+esc(id)}" alt="${esc(alt||'')}" loading="lazy">`;
 function photoSlots(s){
   const c=content(s),kinds=s.pages.map(p=>kindOf(p,c)),out=[['hero','Homepage main picture'],['story','Homepage “About us” picture']];
   if(kinds.includes('about'))out.push(['about','About page picture']);
@@ -2040,11 +2063,84 @@ function bindEdit(s){
   }
 }
 
+/* ---------- customer "make it yours" editor ---------- */
+let TRY=null,tryRAF=0;
+const TRY_PALETTES=[['Original',null],['Navy & gold',{bg:'#F7F5EF',ink:'#14213D',acc:'#B8892B'}],['Forest',{bg:'#EEF3EC',ink:'#14261A',acc:'#2E7D4F'}],['Blush',{bg:'#FBF0EE',ink:'#3B1F2B',acc:'#B55A6E'}],['Charcoal & lime',{bg:'#1D1F22',ink:'#F1F3EE',acc:'#B7E34B'}],['Ocean',{bg:'#EAF3F8',ink:'#0E2233',acc:'#0B6FA8'}],['Sunset',{bg:'#FFF4EC',ink:'#2A1A14',acc:'#D9481F'}],['Midnight',{bg:'#120C22',ink:'#F1ECFF',acc:'#7CF5C4'}]];
+const tryKey=id=>'turnkey-try-'+id;
+function tryStart(s){
+  let saved=null;try{saved=JSON.parse(localStorage.getItem(tryKey(s.id))||'null')}catch(e){}
+  if(!TRY||TRY.id!==s.id)TRY={id:s.id,on:true,site:{},content:{},photos:{},pick:null,...(saved&&typeof saved==='object'?{site:saved.site||{},content:saved.content||{}}:{})};
+  TRY.on=true;
+}
+function trySave(){try{localStorage.setItem(tryKey(TRY.id),JSON.stringify({site:TRY.site,content:TRY.content}))}catch(e){}}
+function tryS(s){const t=TRY.site,fk=FONTS[t.font]?t.font:s.fontKey;return {...s,bg:hex(t.bg,s.bg),ink:hex(t.ink,s.ink),acc:hex(t.acc,s.acc),fontKey:fk,font:FONTS[fk],head:t.head!=null?str(t.head,90):s.head,cta:t.cta!=null?str(t.cta,30)||s.cta:s.cta}}
+function tryEditor(s){
+  const ts=tryS(s),c=content(ts),t=TRY.site,base=C[s.id]||generic(s);
+  const pal=TRY_PALETTES.map(([n,p])=>{const v=p||{bg:s.bg,ink:s.ink,acc:s.acc};const on=p?(ts.bg===p.bg&&ts.ink===p.ink&&ts.acc===p.acc):(!t.bg&&!t.ink&&!t.acc);return `<button type="button" class="tpal" data-pal="${esc(n)}" aria-pressed="${on}"><span style="background:${v.bg}"><i style="background:${v.ink}"></i><b style="background:${v.acc}"></b></span>${esc(n)}</button>`}).join('');
+  const slots=photoSlots(ts).slice(0,14);
+  const of=c.offer||[];
+  return `<div class="tedhead"><a class="tback" href="#${s.id}">← Back</a><h2>Make it yours</h2><p>Try your own name, colours and photos on <strong>${esc(s.name)}</strong>. The preview updates as you type.</p></div>
+  <details open class="tsec"><summary>Your business</summary>
+    <label>Business name<input data-tc="biz" value="${esc(c.biz||'')}" maxlength="80"></label>
+    <label>Big headline<input data-ts="head" value="${esc(ts.head)}" maxlength="90"></label>
+    <label>Short intro<textarea data-tc="intro" rows="3" maxlength="600">${esc(c.intro||'')}</textarea></label>
+    <label>Main button text<input data-ts="cta" value="${esc(ts.cta)}" maxlength="30"></label>
+    <div class="tg2"><label>Phone<input data-tc="phone" value="${esc(c.phone||'')}" maxlength="40"></label><label>Address<input data-tc="addr" value="${esc(c.addr||'')}" maxlength="120"></label></div>
+  </details>
+  <details open class="tsec"><summary>Colours &amp; font</summary>
+    <div class="tpals" role="group" aria-label="Colour sets">${pal}</div>
+    <div class="tg3"><label>Background<input type="color" data-ts="bg" value="${ts.bg}"></label><label>Text<input type="color" data-ts="ink" value="${ts.ink}"></label><label>Buttons<input type="color" data-ts="acc" value="${ts.acc}"></label></div>
+    <div class="tfonts" role="group" aria-label="Font">${[['sans','Modern'],['serif','Warm serif'],['elegant','Elegant']].map(([k,l])=>`<button type="button" data-font="${k}" aria-pressed="${ts.fontKey===k}" style="font-family:${FONTS[k]}">${l}</button>`).join('')}</div>
+  </details>
+  <details class="tsec"><summary>Photos</summary><p class="note" style="margin:0 0 10px">Add your own photos to see them in place. Click a spot and paste (Ctrl+V or ⌘V), drag a photo onto it, or choose a file. Your photos stay on this device.</p>
+    <div class="tslots">${slots.map(([seed,label])=>`<div class="tslot${TRY.pick===seed?' picked':''}" data-tslot="${seed}"><button type="button" class="tthumb" data-tpick="${seed}" aria-label="Select ${esc(label)}">${art(ts,seed,'',56)}</button><span>${esc(label)}</span><label class="btn sm">${TRY.photos[seed]?'Change':'Add'}<input type="file" accept="image/*" class="vh" data-tup="${seed}"></label></div>`).join('')}</div>
+  </details>
+  ${of.length?`<details class="tsec"><summary>${esc(c.offerLabel||'Services')} &amp; prices</summary>${of.map((g,gi)=>`<p class="tgl">${esc(g.g)}</p>${g.items.map((it,i)=>`<div class="tg2"><label>Name<input data-to="${gi}.${i}.0" value="${esc(it[0])}"></label><label>Price<input data-to="${gi}.${i}.2" value="${esc(it[2])}"></label></div>`).join('')}`).join('')}</details>`:''}
+  <div class="tfoot"><button type="button" class="btn primary" id="tryBuy">I want this site</button><button type="button" class="btn" id="tryMail">Email my design</button><button type="button" class="btn sm" id="tryReset">Start over</button></div>`;
+}
+function tryPage(s){return `<div class="trywrap"><aside class="tryed" id="tryEd" aria-label="Customize ${esc(s.name)}">${tryEditor(s)}</aside><div class="trypv" id="tryPreview">${demo(tryS(s))}</div></div>`}
+function tryRender(s,editorToo){cancelAnimationFrame(tryRAF);tryRAF=requestAnimationFrame(()=>{const tp=$('#tryPreview');if(!tp)return;const y=tp.scrollTop;tp.innerHTML=demo(tryS(s));tp.scrollTop=y;bindDemo(tryS(s));if(editorToo){const ed=$('#tryEd'),ey=ed.scrollTop;const open=[...ed.querySelectorAll('details')].map(d=>d.open);ed.innerHTML=tryEditor(s);[...ed.querySelectorAll('details')].forEach((d,i)=>{if(open[i]!==undefined)d.open=open[i]});ed.scrollTop=ey;bindTry(s)}})}
+function trySummary(s){const ts=tryS(s),c=content(ts),t=TRY.site;const lines=[`Template: ${s.name}`];
+  if(TRY.content.biz)lines.push('Business name: '+c.biz);if(t.head!=null)lines.push('Headline: '+ts.head);if(TRY.content.intro)lines.push('Intro: '+c.intro);if(t.cta!=null)lines.push('Button: '+ts.cta);
+  if(TRY.content.phone)lines.push('Phone: '+c.phone);if(TRY.content.addr)lines.push('Address: '+c.addr);
+  if(t.bg||t.ink||t.acc)lines.push(`Colours: background ${ts.bg}, text ${ts.ink}, buttons ${ts.acc}`);if(t.font)lines.push('Font: '+({sans:'Modern',serif:'Warm serif',elegant:'Elegant'}[ts.fontKey]));
+  if(TRY.content.offer)(c.offer||[]).forEach(g=>g.items.forEach(it=>lines.push(`${g.g}: ${it[0]} – ${it[2]}`)));
+  const np=Object.keys(TRY.photos).length;if(np)lines.push(`Photos: ${np} of my own (I’ll send them by email)`);return lines.join('\n')}
+function bindTry(s){
+  const ed=$('#tryEd');if(!ed)return;
+  ed.oninput=e=>{const el=e.target;
+    if(el.dataset.tc!==undefined){TRY.content[el.dataset.tc]=el.value}
+    else if(el.dataset.ts!==undefined){TRY.site[el.dataset.ts]=el.value;if(['bg','ink','acc'].includes(el.dataset.ts))ed.querySelectorAll('[data-pal]').forEach(b=>b.setAttribute('aria-pressed','false'))}
+    else if(el.dataset.to!==undefined){const base=content(tryS(s));if(!TRY.content.offer)TRY.content.offer=(base.offer||[]).map(g=>({g:g.g,items:g.items.map(r=>[...r])}));const [g,i,j]=el.dataset.to.split('.').map(Number);if(TRY.content.offer[g]&&TRY.content.offer[g].items[i])TRY.content.offer[g].items[i][j]=el.value}
+    else return;
+    trySave();tryRender(s,false)};
+  ed.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.pal){const p=(TRY_PALETTES.find(x=>x[0]===b.dataset.pal)||[])[1];if(p){Object.assign(TRY.site,p)}else{delete TRY.site.bg;delete TRY.site.ink;delete TRY.site.acc}trySave();tryRender(s,true)}
+    else if(b.dataset.font){TRY.site.font=b.dataset.font;trySave();tryRender(s,true)}
+    else if(b.dataset.tpick){TRY.pick=TRY.pick===b.dataset.tpick?null:b.dataset.tpick;tryRender(s,true);if(TRY.pick)toast('Now paste a photo with Ctrl+V or ⌘V')}
+    else if(b.id==='tryReset'){TRY={id:s.id,on:true,site:{},content:{},photos:{},pick:null};try{localStorage.removeItem(tryKey(s.id))}catch(x){}tryRender(s,true);toast('Back to the original')}
+    else if(b.id==='tryBuy'){checkout(tryS(s));const f=$('#coForm');if(f){const p=document.createElement('div');p.className='trysum';p.innerHTML='<strong>Your changes come with your order:</strong><pre></pre>';p.querySelector('pre').textContent=trySummary(s);f.prepend(p)}}
+    else if(b.id==='tryMail'){const body=trySummary(s)+'\n\nName:\nEmail:\n';const href=`mailto:${OWNER_EMAIL}?subject=${encodeURIComponent('My design for the '+s.name+' website')}&body=${encodeURIComponent(body)}`;
+      $('#coBody').innerHTML=`<div class="row"><h2 id="coTitle" style="font-size:26px">Email your design</h2><button class="x" data-close aria-label="Close">×</button></div><p class="note" style="margin-top:8px">This opens an email to <strong>${esc(OWNER_EMAIL)}</strong> with your changes. Attach your photos to it before sending. Nothing is sent until you press send.</p><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px"><a class="btn primary" href="${esc(href)}">Open in my email app</a><button class="btn" id="tryCopy">Copy my design</button></div><textarea id="tryTxt" readonly style="width:100%;margin-top:14px;min-height:180px;font:14px/1.5 Inter,sans-serif;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)">${esc(body)}</textarea>`;
+      open('#checkoutBox');$('#tryCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#tryTxt').value);toast('Design copied')}catch(x){$('#tryTxt').select();toast('Select and copy the text')}}}
+  };
+  ed.querySelectorAll('[data-tup]').forEach(inp=>inp.onchange=()=>{const f=inp.files&&inp.files[0];if(f)tryPhoto(s,inp.dataset.tup,f)});
+  ed.querySelectorAll('.tslot').forEach(sl=>{sl.ondragover=e=>{e.preventDefault();sl.classList.add('drop')};sl.ondragleave=()=>sl.classList.remove('drop');sl.ondrop=e=>{e.preventDefault();sl.classList.remove('drop');const f=[...(e.dataTransfer&&e.dataTransfer.files||[])].find(x=>/^image\//.test(x.type));if(f)tryPhoto(s,sl.dataset.tslot,f)}});
+}
+async function tryPhoto(s,seed,f){
+  if(!f||!/^image\//.test(f.type)){toast('That isn’t an image. Try a JPG or PNG.');return}
+  try{const b=await shrinkFree(f);if(TRY.photos[seed])URL.revokeObjectURL(TRY.photos[seed]);TRY.photos[seed]=URL.createObjectURL(b);TRY.pick=null;tryRender(s,true);toast('Photo added to your preview')}catch(e){toast('That image couldn’t be read. Try a different one.')}
+}
+document.addEventListener('paste',e=>{if(!current.startsWith('try:')||!TRY||!TRY.pick)return;const tag=(document.activeElement&&document.activeElement.tagName)||'';if(/INPUT|TEXTAREA/.test(tag))return;
+  const it=[...((e.clipboardData&&e.clipboardData.items)||[])].find(i=>i.kind==='file'&&/^image\//.test(i.type));e.preventDefault();
+  if(!it){toast('No image found. Right-click a picture, choose Copy image, then paste.');return}const s=SITES.find(x=>'try:'+x.id===current);if(s)tryPhoto(s,TRY.pick,it.getAsFile())});
+
 /* ---------- routing ---------- */
 let current='';
 function view(){
   const id=location.hash.slice(1);const v=$('#view');
   if(id!=='admin'&&themeDraft){themeDraft=null;applyTheme(THEME)}
+  if(id.startsWith('try-')){const s=SITES.find(x=>x.id===id.slice(4));if(s){document.body.classList.add('demo-mode');current='try:'+s.id;tryStart(s);v.innerHTML=tryPage(s);bindTry(s);bindDemo(tryS(s));document.title='Make it yours: '+s.name+' · Turnkey Sites';window.scrollTo(0,0);return}}
   if(id.startsWith('demo-')){const s=SITES.find(x=>x.id===id.slice(5));if(s){document.body.classList.add('demo-mode');current='demo:'+s.id;v.innerHTML=demo(s);bindDemo(s);document.title=s.name+' demo · Turnkey Sites';window.scrollTo(0,0);return}}
   document.body.classList.remove('demo-mode');v.onclick=v.oninput=v.onsubmit=null;
   if(id.startsWith('edit-')){const s=SITES.find(x=>x.id===id.slice(5));document.body.classList.remove('demo-mode');
