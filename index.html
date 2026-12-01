@@ -379,6 +379,12 @@ kbd{font:600 12px Inter,sans-serif;border:1px solid var(--line);border-bottom-wi
 .sthumb{display:block;width:84px;height:60px;flex:none;border-radius:10px;overflow:hidden;border:1px solid var(--line);position:relative}
 .sthumb .s-art{border-radius:0}.sthumb:hover{outline:2px solid var(--blue)}
 .sitelist .sdesc{padding-left:96px}
+.adminlink{display:inline-flex;align-items:center;gap:6px;margin-left:12px;color:inherit}
+.login{max-width:520px;margin:0 auto;text-align:center;background:var(--card);border-radius:22px;padding:clamp(28px,5vw,48px)}
+.login h1{font-size:clamp(28px,4vw,38px);margin-top:14px}.login p{color:var(--mute);margin:12px 0 0}
+.lockic{width:72px;height:72px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--blue)}
+.spin{width:28px;height:28px;margin:22px auto 0;border-radius:50%;border:3px solid var(--line);border-top-color:var(--blue);animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.ownerchip{display:inline-block;background:var(--soft);color:var(--ink);font-weight:600;font-size:13px;padding:3px 10px;border-radius:999px;margin-right:8px}
 </style>
 </head>
 <body>
@@ -397,7 +403,7 @@ kbd{font:600 12px Inter,sans-serif;border:1px solid var(--line);border-bottom-wi
 
 <main id="view"></main>
 
-<footer><div class="wrap"><span style="font:700 16px 'Space Grotesk';color:var(--ink)">Turnkey</span><a href="mailto:harleyloft47@gmail.com" style="color:inherit">harleyloft47@gmail.com</a><span>© 2026 Turnkey Sites <a id="adminLink" href="#admin" hidden style="margin-left:12px">Admin</a></span></div></footer>
+<footer><div class="wrap"><span style="font:700 16px 'Space Grotesk';color:var(--ink)">Turnkey</span><a href="mailto:harleyloft47@gmail.com" style="color:inherit">harleyloft47@gmail.com</a><span>© 2026 Turnkey Sites <a id="adminLink" href="#admin" class="adminlink"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Admin login</span></a></span></div></footer>
 
 <div class="overlay" id="checkoutBox" role="dialog" aria-modal="true" aria-labelledby="coTitle">
   <div class="sheet narrow" id="coBody"></div>
@@ -419,7 +425,7 @@ const money=n=>'$'+Math.round(n).toLocaleString('en-US');
 const hex=(v,d)=>/^#[0-9a-f]{6}$/i.test(String(v))?v:d;
 const str=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'';
 const num=(v,d)=>{const x=Number(v);return Number.isFinite(x)&&x>=0?x:d};
-let CUSTOM={},FROMFILES=false,SITES=[],status='loading',db=null,canEdit=false,editing=null,confirmDel=null;
+let AUTH='checking',CUSTOM={},FROMFILES=false,SITES=[],status='loading',db=null,canEdit=false,editing=null,confirmDel=null;
 let st={cat:'All',q:'',sort:'featured',plan:{}};
 try{Object.assign(st,JSON.parse(localStorage.getItem('turnkey')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('turnkey',JSON.stringify({cat:st.cat,sort:st.sort,plan:st.plan}))}catch(e){}};
@@ -1573,14 +1579,25 @@ function listHTML(){
     ${confirmDel===s.id?`<div class="confirm" role="alert"><span>Delete <strong>${esc(s.name)}</strong> from the shop? This can’t be undone.</span><button class="btn sm danger solid" data-delyes="${s.id}">Yes, delete</button><button class="btn sm" data-delno>Cancel</button></div>`:''}
   </li>`).join('')}</ul>`;
 }
+function loginScreen(){
+  const lock='<svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="12" cy="16" r="1.3" fill="currentColor"/></svg>';
+  const msg={checking:['Checking your access…','One moment while we confirm who you are.'],
+    signedout:['Admin sign-in','This area is only for the shop owner. Sign in to claude.ai with the owner’s account, then open this page again.'],
+    noaccess:['No admin access','You’re signed in, but this account isn’t allowed to manage the shop. If you work here, ask the owner to give you access.'],
+    unavailable:['Admin isn’t available here','The admin area runs on the Claude-hosted version of this shop. Open that version and sign in with the owner’s account.']}[AUTH]||['Admin sign-in',''];
+  return `<section class="wrap band"><div class="login"><div class="lockic">${lock}</div><h1>${msg[0]}</h1><p>${msg[1]}</p>
+  ${AUTH==='checking'?'<div class="spin" aria-hidden="true"></div>':`<div class="actions" style="justify-content:center"><a class="btn primary" href="#home">Back to the shop</a>${AUTH==='signedout'?'<a class="btn" href="https://claude.ai/login">Sign in to Claude</a>':''}</div>`}
+  <p class="note" style="margin-top:22px">Access is checked by Claude’s servers, so the admin can’t be opened or changed without the owner’s account.</p></div></section>`;
+}
 function admin(){
+  if(AUTH!=='owner')return loginScreen();
   if(status==='loading'||status==='slow')return '<section class="wrap band"><div class="empty">Loading…</div></section>';
   if(!db||status==='error')return '<section class="wrap band"><div class="empty">The admin needs the shop’s storage, which isn’t available here. Open this page on claude.ai while signed in.</div></section>';
   if(!canEdit)return '<section class="wrap band"><div class="empty">Only the shop owner can manage sites. <a href="#home">Back to the shop</a></div></section>';
   const e=editing?SITES.find(s=>s.id===editing):null;
   const v=e?{...e,font:e.fontKey,pages:e.pages.join(', ')}:blank;
   const catOpts=[...new Set(['Food','Wellness','Services','Creative',...SITES.map(s=>s.cat)])].map(c=>`<option value="${esc(c)}">`).join('');
-  return `<div class="wrap" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding-top:28px"><div><h1 style="font-size:clamp(32px,4vw,44px)">Manage sites</h1><p class="note" style="margin-top:8px">Changes go live in the shop right away.</p></div><div style="display:flex;flex-wrap:wrap;gap:8px">${canEdit&&db&&status==='ready'?'<button class="btn sm" data-jump="teamAdmin">Team</button><button class="btn sm" data-jump="lookAdmin">Look &amp; feel</button>':''}<a class="btn" href="#home">View shop</a></div></div>
+  return `<div class="wrap" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding-top:28px"><div><h1 style="font-size:clamp(32px,4vw,44px)">Manage sites</h1><p class="note" style="margin-top:8px"><span class="ownerchip">✓ Signed in as the shop owner</span> Changes go live in the shop right away.</p></div><div style="display:flex;flex-wrap:wrap;gap:8px">${canEdit&&db&&status==='ready'?'<button class="btn sm" data-jump="teamAdmin">Team</button><button class="btn sm" data-jump="lookAdmin">Look &amp; feel</button>':''}<a class="btn" href="#home">View shop</a></div></div>
   <section class="wrap adm" style="margin-top:28px">
     <div class="panel">
       <h2 id="formTitle">${e?'Edit '+esc(e.name):'Add a new site'}</h2>
@@ -2031,7 +2048,7 @@ function view(){
   if(id.startsWith('demo-')){const s=SITES.find(x=>x.id===id.slice(5));if(s){document.body.classList.add('demo-mode');current='demo:'+s.id;v.innerHTML=demo(s);bindDemo(s);document.title=s.name+' demo · Turnkey Sites';window.scrollTo(0,0);return}}
   document.body.classList.remove('demo-mode');v.onclick=v.oninput=v.onsubmit=null;
   if(id.startsWith('edit-')){const s=SITES.find(x=>x.id===id.slice(5));document.body.classList.remove('demo-mode');
-    if(!s||!canEdit||!db){current='edit';v.innerHTML=`<section class="wrap band"><div class="empty">${status==='loading'||status==='slow'?'Loading…':!canEdit||!db?'Only the shop owner can customize sites.':'That site isn’t in the shop.'} <a href="#admin">Back to admin</a></div></section>`;return}
+    if(!s||!canEdit||!db){current='edit';v.innerHTML=`<section class="wrap band"><div class="empty">${status==='loading'||status==='slow'?'Loading…':AUTH!=='owner'?'Only the shop owner can customize sites. <a href="#admin">Admin login</a>':!db?'The shop’s storage isn’t available here.':'That site isn’t in the shop.'} <a href="#admin">Back to admin</a></div></section>`;return}
     if(!EDIT||EDIT.id!==s.id)EDIT={id:s.id,tab:'pics',draft:editableFrom(content(s))};
     current='edit:'+s.id;v.innerHTML=editPage(s);bindEdit(s);document.title='Customize '+s.name+' · Turnkey Sites';window.scrollTo(0,0);return}
   if(id==='team'){document.body.classList.remove('demo-mode');current='team';v.innerHTML=teamPage();bindTeam();document.title='Our team · Turnkey Sites';window.scrollTo(0,0);return}
@@ -2093,12 +2110,14 @@ view();
   const loadTeam=async()=>{try{const r=await fetch('team.json',{cache:'no-store'});const arr=r.ok?await r.json():[];TEAM=sortTeam((Array.isArray(arr)?arr:[]).map(x=>normMember({id:String(x.id||''),data:()=>x})).filter(Boolean))}catch(e){TEAM=[]}teamStatus='ready';onTeam()};
   const use=window.claude&&window.claude.use;
   const loadThemeLocal=async()=>{try{const r=await fetch('theme.json',{cache:'no-store'});if(r.ok){THEME=normTheme(await r.json());applyTheme(THEME)}}catch(e){}};
-  if(!use){loadThemeLocal();loadTeam();if(!(await loadLocal())){status='nodb';onData()}return}
+  if(!use){AUTH='unavailable';if(current==='admin'){current='';view()}loadThemeLocal();loadTeam();if(!(await loadLocal())){status='nodb';onData()}return}
   try{db=await window.claude.use('db')}catch(e){db=null}
   let user=null;try{user=await window.claude.use('user')}catch(e){}
   try{canEdit=!!(user&&await user.canEdit())}catch(e){canEdit=false}
-  const al=$('#adminLink');if(al)al.hidden=!canEdit;
-  if(canEdit){try{assetsNS=await window.claude.use('assets')}catch(e){assetsNS=null}if(current==='admin'&&$('#teamForm')){current='';view()}}
+  if(canEdit)AUTH='owner';else{let uid=null;try{uid=user&&await user.id()}catch(e){}AUTH=uid?'noaccess':'signedout'}
+  const al=$('#adminLink');if(al&&canEdit)al.querySelector('span').textContent='Admin';
+  if(!canEdit&&current==='admin'){current='';view()}
+  if(canEdit){try{assetsNS=await window.claude.use('assets')}catch(e){assetsNS=null}if(current==='admin'){current='';view()}}
   if(!db){loadThemeLocal();loadTeam();if(!(await loadLocal())){status='nodb';onData()}return}
   db.doc('settings/theme').onSnapshot(sn=>{THEME=sn.exists?normTheme(sn.data()):null;if(!themeDraft)applyTheme(THEME)},()=>{});
   db.collection('custom').onSnapshot(snap=>{const n={};snap.docs.forEach(d=>{if(!/^[a-z0-9-]{1,40}$/.test(d.id))return;const x=d.data()||{};const ph={};if(x.photos&&typeof x.photos==='object')for(const [k,val] of Object.entries(x.photos))if(/^[a-z0-9]{1,8}$/.test(k)&&typeof val==='string'&&/^[A-Za-z0-9_-]{4,120}$/.test(val))ph[k]=val;n[d.id]={photos:ph,content:cleanContent(x.content)}});CUSTOM=n;
