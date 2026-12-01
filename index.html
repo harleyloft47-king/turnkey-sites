@@ -407,6 +407,13 @@ kbd{font:600 12px Inter,sans-serif;border:1px solid var(--line);border-bottom-wi
 .tfoot{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px 0 16px;margin-top:auto;display:flex;flex-wrap:wrap;gap:8px}.tfoot .btn.primary{flex:1 1 100%}
 .trysum{background:var(--soft);border-radius:12px;padding:12px;font-size:14px}.trysum pre{margin:6px 0 0;white-space:pre-wrap;font:13px/1.5 Inter,sans-serif}
 @media(max-width:860px){.trywrap{grid-template-columns:minmax(0,1fr);height:auto}.tryed{border-right:0;border-bottom:1px solid var(--line);max-height:none}.trypv{height:85vh}.tfoot{position:static}}
+.addons{border:0;padding:0;margin:22px 0 0;display:grid;gap:8px}.addons legend{font:700 18px 'Space Grotesk',sans-serif;margin-bottom:8px;padding:0}.addons legend .note{font:500 13px Inter,sans-serif;margin-left:6px}
+.addon{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:start;text-align:left;width:100%;padding:11px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.addon:hover{border-color:var(--mute)}.addon[aria-pressed=true]{border-color:var(--blue);background:var(--soft)}
+.ack{width:20px;height:20px;border-radius:6px;border:2px solid var(--line);margin-top:2px;display:grid;place-items:center}.addon[aria-pressed=true] .ack{background:var(--blue);border-color:var(--blue)}.addon[aria-pressed=true] .ack::after{content:"";width:5px;height:10px;border:solid var(--blueInk);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.atx strong{display:block;font-size:15px}.atx small{display:block;color:var(--mute);font-size:13px;margin-top:2px}.addon .price{font-size:14px;white-space:nowrap}
+.sumrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.sumrow strong{font-size:20px}.sumrow small{font-size:13px;color:var(--mute);font-weight:500}
+.colines{display:grid;gap:6px;font-size:15px}.coline{display:flex;justify-content:space-between;gap:12px}.coline span:first-child{color:var(--mute)}
 </style>
 </head>
 <body>
@@ -448,9 +455,26 @@ const hex=(v,d)=>/^#[0-9a-f]{6}$/i.test(String(v))?v:d;
 const str=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'';
 const num=(v,d)=>{const x=Number(v);return Number.isFinite(x)&&x>=0?x:d};
 let AUTH='checking',CUSTOM={},FROMFILES=false,SITES=[],status='loading',db=null,canEdit=false,editing=null,confirmDel=null;
-let st={cat:'All',q:'',sort:'featured',plan:{}};
+let st={cat:'All',q:'',sort:'featured',plan:{},addons:{}};
+const DEFAULT_ADDONS=[
+ {id:'logo',name:'Logo design',desc:'A simple, professional logo in your colours.',price:150,per:'once'},
+ {id:'copy',name:'Professional copywriting',desc:'We write every page for you, in your voice.',price:180,per:'once'},
+ {id:'page',name:'Extra page',desc:'One more page, like a menu, gallery or FAQ.',price:95,per:'once'},
+ {id:'store',name:'Online store & payments',desc:'Sell products or take deposits online.',price:250,per:'once'},
+ {id:'booking',name:'Booking calendar setup',desc:'Connect real appointments to your calendar.',price:120,per:'once'},
+ {id:'seo',name:'Local SEO boost',desc:'Help nearby customers find you on Google.',price:199,per:'once'},
+ {id:'gbp',name:'Google Business Profile setup',desc:'Show up on Google Maps with hours and photos.',price:75,per:'once'},
+ {id:'email',name:'Business email setup',desc:'you@yourbusiness.com, set up on your devices.',price:49,per:'once'},
+ {id:'rush',name:'Rush delivery',desc:'Launched within 48 hours of getting your content.',price:150,per:'once'},
+ {id:'care',name:'Monthly care plan',desc:'Hosting, updates, backups and small edits.',price:39,per:'month'}];
+let ADDONS=DEFAULT_ADDONS;
+const normAddons=a=>Array.isArray(a)?a.slice(0,30).map((x,i)=>({id:/^[a-z0-9-]{1,30}$/.test(x&&x.id)?x.id:'a'+i,name:str(x&&x.name,60),desc:str(x&&x.desc,160),price:Math.max(0,Math.round(num(x&&x.price,0))),per:x&&x.per==='month'?'month':'once'})).filter(x=>x.name):null;
+const picked=s=>(st.addons[s.id]||[]).map(id=>ADDONS.find(a=>a.id===id)).filter(Boolean);
+const addonTotals=s=>{const p=picked(s);return {once:p.filter(a=>a.per==='once').reduce((t,a)=>t+a.price,0),month:p.filter(a=>a.per==='month').reduce((t,a)=>t+a.price,0),list:p}};
+const priceLabel=a=>a.per==='month'?money(a.price)+'/mo':money(a.price);
 try{Object.assign(st,JSON.parse(localStorage.getItem('turnkey')||'{}'))}catch(e){}
-const save=()=>{try{localStorage.setItem('turnkey',JSON.stringify({cat:st.cat,sort:st.sort,plan:st.plan}))}catch(e){}};
+const save=()=>{try{localStorage.setItem('turnkey',JSON.stringify({cat:st.cat,sort:st.sort,plan:st.plan,addons:st.addons}))}catch(e){}};
+if(!st.addons||typeof st.addons!=='object')st.addons={};
 const check='<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--blue)"><path d="M5 12l5 5L20 7"/></svg>';
 const C={
 harbor:{biz:'Harbor Kitchen',addr:'12 Wharf Street, Your City',phone:'(555) 014-2290',
@@ -1572,7 +1596,9 @@ function listing(s){
         <button class="plan" data-plan="diy" aria-pressed="${plan==='diy'}"><span class="row"><strong>Template only</strong><span class="price">${money(s.diy)}</span></span><small>The finished site, set up by you.</small></button>
         <button class="plan" data-plan="done" aria-pressed="${plan==='done'}"><span class="row"><strong>Done for you</strong><span class="price">${money(s.done)}</span></span><small>We add your content, connect your domain and launch it.</small></button>
       </div>
-      <button class="btn primary" id="buy" style="width:100%;margin-top:20px;min-height:54px">Buy ${esc(s.name)} · ${money(plan==='diy'?s.diy:s.done)}</button>
+      ${(()=>{const at=addonTotals(s),sel=st.addons[s.id]||[];return `<fieldset class="addons"><legend>Add-ons <span class="note">optional, click to add</span></legend>${ADDONS.map(a=>`<button type="button" class="addon" data-addon="${esc(a.id)}" aria-pressed="${sel.includes(a.id)}"><span class="ack" aria-hidden="true"></span><span class="atx"><strong>${esc(a.name)}</strong><small>${esc(a.desc)}</small></span><span class="price">+${priceLabel(a)}</span></button>`).join('')}</fieldset>
+      <div class="sumrow"><span>Total${at.list.length?` (${at.list.length} add-on${at.list.length>1?'s':''})`:''}</span><strong>${money((plan==='diy'?s.diy:s.done)+at.once)}${at.month?` <small>+ ${money(at.month)}/mo</small>`:''}</strong></div>
+      <button class="btn primary" id="buy" style="width:100%;margin-top:12px;min-height:54px">Buy ${esc(s.name)} · ${money((plan==='diy'?s.diy:s.done)+at.once)}</button>`})()}
       <a class="btn" href="#demo-${s.id}" style="width:100%;margin-top:10px">Try the live demo</a><a class="btn trybtn" href="#try-${s.id}" style="width:100%;margin-top:10px">✎ Customize it yourself</a>${FROMFILES?`<a class="btn" href="sites/${s.id}/" style="width:100%;margin-top:10px">Open the full website</a>`:''}
       <p class="note" style="margin-top:14px;text-align:center">Need something different? <a href="#custom">Get a custom website</a></p>
       <h3 style="font-size:18px;margin-top:28px">Every site includes</h3>
@@ -1620,7 +1646,7 @@ function admin(){
   const e=editing?SITES.find(s=>s.id===editing):null;
   const v=e?{...e,font:e.fontKey,pages:e.pages.join(', ')}:blank;
   const catOpts=[...new Set(['Food','Wellness','Services','Creative',...SITES.map(s=>s.cat)])].map(c=>`<option value="${esc(c)}">`).join('');
-  return `<div class="wrap" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding-top:28px"><div><h1 style="font-size:clamp(32px,4vw,44px)">Manage sites</h1><p class="note" style="margin-top:8px"><span class="ownerchip">✓ Signed in as the shop owner</span> Changes go live in the shop right away.</p></div><div style="display:flex;flex-wrap:wrap;gap:8px">${canEdit&&db&&status==='ready'?'<button class="btn sm" data-jump="teamAdmin">Team</button><button class="btn sm" data-jump="lookAdmin">Look &amp; feel</button>':''}<a class="btn" href="#home">View shop</a></div></div>
+  return `<div class="wrap" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding-top:28px"><div><h1 style="font-size:clamp(32px,4vw,44px)">Manage sites</h1><p class="note" style="margin-top:8px"><span class="ownerchip">✓ Signed in as the shop owner</span> Changes go live in the shop right away.</p></div><div style="display:flex;flex-wrap:wrap;gap:8px">${canEdit&&db&&status==='ready'?'<button class="btn sm" data-jump="teamAdmin">Team</button><button class="btn sm" data-jump="addonAdmin">Add-ons</button><button class="btn sm" data-jump="lookAdmin">Look &amp; feel</button>':''}<a class="btn" href="#home">View shop</a></div></div>
   <section class="wrap adm" style="margin-top:28px">
     <div class="panel">
       <h2 id="formTitle">${e?'Edit '+esc(e.name):'Add a new site'}</h2>
@@ -2100,7 +2126,7 @@ function tryEditor(s){
 }
 function tryPage(s){return `<div class="trywrap"><aside class="tryed" id="tryEd" aria-label="Customize ${esc(s.name)}">${tryEditor(s)}</aside><div class="trypv" id="tryPreview">${demo(tryS(s))}</div></div>`}
 function tryRender(s,editorToo){cancelAnimationFrame(tryRAF);tryRAF=requestAnimationFrame(()=>{const tp=$('#tryPreview');if(!tp)return;const y=tp.scrollTop;tp.innerHTML=demo(tryS(s));tp.scrollTop=y;bindDemo(tryS(s));if(editorToo){const ed=$('#tryEd'),ey=ed.scrollTop;const open=[...ed.querySelectorAll('details')].map(d=>d.open);ed.innerHTML=tryEditor(s);[...ed.querySelectorAll('details')].forEach((d,i)=>{if(open[i]!==undefined)d.open=open[i]});ed.scrollTop=ey;bindTry(s)}})}
-function trySummary(s){const ts=tryS(s),c=content(ts),t=TRY.site;const lines=[`Template: ${s.name}`];
+function trySummary(s){const ts=tryS(s),c=content(ts),t=TRY.site;const lines=[`Template: ${s.name}`];const ad=picked(s);if(ad.length)lines.push('Add-ons: '+ad.map(a=>a.name+' ('+priceLabel(a)+')').join(', '));
   if(TRY.content.biz)lines.push('Business name: '+c.biz);if(t.head!=null)lines.push('Headline: '+ts.head);if(TRY.content.intro)lines.push('Intro: '+c.intro);if(t.cta!=null)lines.push('Button: '+ts.cta);
   if(TRY.content.phone)lines.push('Phone: '+c.phone);if(TRY.content.addr)lines.push('Address: '+c.addr);
   if(t.bg||t.ink||t.acc)lines.push(`Colours: background ${ts.bg}, text ${ts.ink}, buttons ${ts.acc}`);if(t.font)lines.push('Font: '+({sans:'Modern',serif:'Warm serif',elegant:'Elegant'}[ts.fontKey]));
@@ -2135,6 +2161,22 @@ document.addEventListener('paste',e=>{if(!current.startsWith('try:')||!TRY||!TRY
   const it=[...((e.clipboardData&&e.clipboardData.items)||[])].find(i=>i.kind==='file'&&/^image\//.test(i.type));e.preventDefault();
   if(!it){toast('No image found. Right-click a picture, choose Copy image, then paste.');return}const s=SITES.find(x=>'try:'+x.id===current);if(s)tryPhoto(s,TRY.pick,it.getAsFile())});
 
+
+let addonDraft=null;
+function addonsAdmin(){const d=addonDraft||ADDONS.map(a=>({...a}));
+ return `<section class="wrap" style="padding-bottom:80px" id="addonAdmin"><h1 style="font-size:clamp(28px,3.5vw,38px);margin-bottom:6px">Add-ons</h1><p class="note" style="margin:0 0 20px">These extras appear on every site’s page for customers to pick. Monthly ones are shown as a separate monthly price.</p>
+ <div class="panel"><form id="addonForm" novalidate>${d.map((a,i)=>`<div class="erow"><label>Name<input data-ad="${i}.name" value="${esc(a.name)}"></label><label class="ewide">Description<input data-ad="${i}.desc" value="${esc(a.desc)}"></label><label style="flex:0 1 110px">Price ($)<input type="number" min="0" step="1" data-ad="${i}.price" value="${a.price}"></label><label style="flex:0 1 130px">Charged<select data-ad="${i}.per"><option value="once" ${a.per==='once'?'selected':''}>One time</option><option value="month" ${a.per==='month'?'selected':''}>Monthly</option></select></label><button type="button" class="btn sm danger" data-adrm="${i}">Remove</button></div>`).join('')}
+ <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px"><button type="button" class="btn sm" id="adAdd">+ Add an add-on</button></div>
+ <div class="esave"><button class="btn primary" type="submit" id="adSave">Save add-ons</button><button class="btn" type="button" id="adReset">Use the default list</button></div></form></div></section>`}
+function bindAddonsAdmin(){const f=$('#addonForm');if(!f)return;const A=$('#addonAdmin');
+ const sync=()=>{addonDraft=addonDraft||ADDONS.map(a=>({...a}));f.querySelectorAll('[data-ad]').forEach(el=>{const [i,k]=el.dataset.ad.split('.');addonDraft[+i][k]=k==='price'?Math.max(0,Math.round(+el.value||0)):el.value})};
+ const re=()=>{A.outerHTML=addonsAdmin();bindAddonsAdmin()};
+ $('#adAdd').onclick=()=>{sync();addonDraft.push({id:'x'+Date.now().toString(36),name:'',desc:'',price:0,per:'once'});re()};
+ f.querySelectorAll('[data-adrm]').forEach(b=>b.onclick=()=>{sync();addonDraft.splice(+b.dataset.adrm,1);re()});
+ $('#adReset').onclick=()=>{addonDraft=DEFAULT_ADDONS.map(a=>({...a}));re();toast('Default list loaded. Press Save to use it.')};
+ f.onsubmit=async e=>{e.preventDefault();sync();const items=normAddons(addonDraft);const b=$('#adSave');b.disabled=true;b.textContent='Saving…';
+  try{await db.doc('settings/addons').set({items});ADDONS=items;addonDraft=null;toast('Add-ons saved');re()}catch(x){b.disabled=false;b.textContent='Save add-ons';toast('Couldn’t save. Try again.')}}}
+
 /* ---------- routing ---------- */
 let current='';
 function view(){
@@ -2149,7 +2191,7 @@ function view(){
     current='edit:'+s.id;v.innerHTML=editPage(s);bindEdit(s);document.title='Customize '+s.name+' · Turnkey Sites';window.scrollTo(0,0);return}
   if(id==='team'){document.body.classList.remove('demo-mode');current='team';v.innerHTML=teamPage();bindTeam();document.title='Our team · Turnkey Sites';window.scrollTo(0,0);return}
   if(id==='custom'){document.body.classList.remove('demo-mode');current='custom';v.innerHTML=customPage();bindCustom();document.title='Custom websites · Turnkey Sites';window.scrollTo(0,0);return}
-  if(id==='admin'){current='admin';const full=canEdit&&db&&status==='ready';v.innerHTML=admin()+(full?teamAdmin()+themeAdmin():'');bindAdmin();bindList();bindTeamAdmin();bindThemeAdmin();v.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{const t=document.getElementById(b.dataset.jump);if(t)t.scrollIntoView()});document.title='Admin · Turnkey Sites';return}
+  if(id==='admin'){current='admin';const full=canEdit&&db&&status==='ready';v.innerHTML=admin()+(full?teamAdmin()+addonsAdmin()+themeAdmin():'');bindAdmin();bindList();bindTeamAdmin();bindAddonsAdmin();bindThemeAdmin();v.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{const t=document.getElementById(b.dataset.jump);if(t)t.scrollIntoView()});document.title='Admin · Turnkey Sites';return}
   const s=SITES.find(x=>x.id===id);
   if(s){const same=current==='site:'+id;const y=window.scrollY;current='site:'+id;v.innerHTML=listing(s);document.title=s.name+' · Turnkey Sites';window.scrollTo(0,same?y:0);bindListing(s);return}
   if(id&&!['home','top','catalog','how','faq'].includes(id)&&(status==='loading'||status==='slow')){current='wait';v.innerHTML='<section class="wrap band"><div class="empty">Loading…</div></section>';return}
@@ -2174,6 +2216,7 @@ function bindHome(){
 }
 function bindListing(s){
   requestAnimationFrame(fitMinis);
+  document.querySelectorAll('[data-addon]').forEach(b=>b.onclick=()=>{const id=b.dataset.addon,a=new Set(st.addons[s.id]||[]);a.has(id)?a.delete(id):a.add(id);st.addons[s.id]=[...a];save();view();const nb=document.querySelector(`[data-addon="${id}"]`);if(nb)nb.focus()});
   document.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>{st.plan[s.id]=b.dataset.plan;save();view();const nb=document.querySelector(`[data-plan="${b.dataset.plan}"]`);if(nb)nb.focus()});
   document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{pendingPage=+b.dataset.page;if(D&&D.id===s.id)D.page=pendingPage;location.hash='demo-'+s.id});
   $('#buy').onclick=()=>checkout(s);
@@ -2184,9 +2227,10 @@ function close(){document.querySelectorAll('.overlay.open').forEach(o=>o.classLi
 document.addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.target.classList.contains('overlay'))close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 function checkout(s){
-  const plan=st.plan[s.id]||'done';const price=plan==='diy'?s.diy:s.done;
+  const plan=st.plan[s.id]||'done';const at=addonTotals(s);const price=(plan==='diy'?s.diy:s.done)+at.once;
   $('#coBody').innerHTML=`<div class="row"><h2 id="coTitle" style="font-size:28px">Checkout</h2><button class="x" data-close aria-label="Close checkout">×</button></div>
-  <div class="total" style="margin-top:16px"><span>${esc(s.name)} · ${plan==='diy'?'Template only':'Done for you'}</span><span>${money(price)}</span></div>
+  <div class="colines" style="margin-top:16px"><div class="coline"><span>${esc(s.name)} · ${plan==='diy'?'Template only':'Done for you'}</span><span>${money(plan==='diy'?s.diy:s.done)}</span></div>${at.list.map(a=>`<div class="coline"><span>+ ${esc(a.name)}</span><span>${priceLabel(a)}</span></div>`).join('')}</div>
+  <div class="total"><span>Total today</span><span>${money(price)}${at.month?` <small style="font-weight:500">then ${money(at.month)}/mo</small>`:''}</span></div>
   <form id="coForm">
     <label>Your name<input name="name" required autocomplete="name"></label>
     <label>Email<input name="email" type="email" required autocomplete="email"></label>
@@ -2205,9 +2249,10 @@ view();
   const loadLocal=async()=>{try{const r=await fetch('sites.json',{cache:'no-store'});if(!r.ok)return false;const arr=await r.json();if(!Array.isArray(arr))return false;FROMFILES=true;SITES=arr.map(x=>norm({id:String(x.id||''),data:()=>x})).filter(Boolean).sort((a,b)=>b.order-a.order||a.name.localeCompare(b.name));status='ready';onData();return true}catch(e){return false}};
   const loadTeam=async()=>{try{const r=await fetch('team.json',{cache:'no-store'});const arr=r.ok?await r.json():[];TEAM=sortTeam((Array.isArray(arr)?arr:[]).map(x=>normMember({id:String(x.id||''),data:()=>x})).filter(Boolean))}catch(e){TEAM=[]}teamStatus='ready';onTeam()};
   const use=window.claude&&window.claude.use;
+  const loadAddonsLocal=async()=>{try{const r=await fetch('addons.json',{cache:'no-store'});if(r.ok){const a=normAddons(await r.json());if(a&&a.length){ADDONS=a;if(current.startsWith('site:'))view()}}}catch(e){}};
   const loadThemeLocal=async()=>{try{const r=await fetch('theme.json',{cache:'no-store'});if(r.ok){THEME=normTheme(await r.json());applyTheme(THEME)}}catch(e){}};
   const loadCustomLocal=async()=>{try{const r=await fetch('custom.json',{cache:'no-store'});if(!r.ok)return;const x=await r.json();const n={};for(const [id,v] of Object.entries(x||{})){if(!/^[a-z0-9-]{1,40}$/.test(id))continue;const ph={};for(const [k,val] of Object.entries((v&&v.photos)||{}))if(/^[a-z0-9]{1,8}$/.test(k)&&typeof val==='string'&&/^photos\/[a-z0-9-]+\/[A-Za-z0-9._-]+\.(jpe?g|png|webp)$/i.test(val))ph[k]=val;n[id]={photos:ph,content:cleanContent(v&&v.content)}}CUSTOM=n;if(current==='home'){const g=$('#grid');if(g){g.innerHTML=gridHTML();bindClear()}}else if(current.startsWith('site:'))view()}catch(e){}};
-  if(!use){AUTH='unavailable';loadCustomLocal();if(current==='admin'){current='';view()}loadThemeLocal();loadTeam();if(!(await loadLocal())){status='nodb';onData()}return}
+  if(!use){AUTH='unavailable';loadAddonsLocal();loadCustomLocal();if(current==='admin'){current='';view()}loadThemeLocal();loadTeam();if(!(await loadLocal())){status='nodb';onData()}return}
   try{db=await window.claude.use('db')}catch(e){db=null}
   let user=null;try{user=await window.claude.use('user')}catch(e){}
   try{canEdit=!!(user&&await user.canEdit())}catch(e){canEdit=false}
@@ -2216,6 +2261,7 @@ view();
   if(!canEdit&&current==='admin'){current='';view()}
   if(canEdit){try{assetsNS=await window.claude.use('assets')}catch(e){assetsNS=null}if(current==='admin'){current='';view()}}
   if(!db){loadThemeLocal();loadTeam();if(!(await loadLocal())){status='nodb';onData()}return}
+  db.doc('settings/addons').onSnapshot(sn=>{const a=sn.exists&&normAddons((sn.data()||{}).items);ADDONS=a&&a.length?a:DEFAULT_ADDONS;if(current.startsWith('site:'))view()},()=>{});
   db.doc('settings/theme').onSnapshot(sn=>{THEME=sn.exists?normTheme(sn.data()):null;if(!themeDraft)applyTheme(THEME)},()=>{});
   db.collection('custom').onSnapshot(snap=>{const n={};snap.docs.forEach(d=>{if(!/^[a-z0-9-]{1,40}$/.test(d.id))return;const x=d.data()||{};const ph={};if(x.photos&&typeof x.photos==='object')for(const [k,val] of Object.entries(x.photos))if(/^[a-z0-9]{1,8}$/.test(k)&&typeof val==='string'&&/^[A-Za-z0-9_-]{4,120}$/.test(val))ph[k]=val;n[d.id]={photos:ph,content:cleanContent(x.content)}});CUSTOM=n;
     if(current==='home'){const g=$('#grid');if(g){g.innerHTML=gridHTML();bindClear()}}else if(current.startsWith('site:'))view();else if(current.startsWith('edit:')&&EDIT&&EDIT.tab==='pics'){const s=SITES.find(x=>'edit:'+x.id===current),b=$('#editBody');if(s&&b){b.innerHTML=picsUI(s);bindEdit(s)}}},()=>{});

@@ -42,6 +42,7 @@ Each `sites/<name>/index.html` holds that site's settings (colours, font, headli
   `{"preset": "custom", "bg": "#120C22", "card": "#1E1636", "ink": "#F1ECFF", "acc": "#7CF5C4", "corners": "soft"}`.
   `corners` is `round`, `soft` or `sharp`. The admin page on the Claude version lets you try themes visually and copy the colours.
 - `custom.json`: your own photos for each site. Put the photos in `photos/<site>/` (for example `photos/torque/hero.jpg`) and list them here: `{"torque": {"photos": {"hero": "photos/torque/hero.jpg", "o00": "photos/torque/oil.jpg"}}}`. Picture names match the labels on the admin Customize page (hero = homepage main picture, story = About us picture, o00 = first service, t0 = first team member).
+- `addons.json`: the add-ons customers can pick on every site's page (name, description, price, and `per`: `once` or `month`).
 - `hero.jpg`: the homepage background image.
 
 ## Adding someone to the team

@@ -1,0 +1,72 @@
+[
+  {
+    "id": "logo",
+    "name": "Logo design",
+    "desc": "A simple, professional logo in your colours.",
+    "price": 150,
+    "per": "once"
+  },
+  {
+    "id": "copy",
+    "name": "Professional copywriting",
+    "desc": "We write every page for you, in your voice.",
+    "price": 180,
+    "per": "once"
+  },
+  {
+    "id": "page",
+    "name": "Extra page",
+    "desc": "One more page, like a menu, gallery or FAQ.",
+    "price": 95,
+    "per": "once"
+  },
+  {
+    "id": "store",
+    "name": "Online store & payments",
+    "desc": "Sell products or take deposits online.",
+    "price": 250,
+    "per": "once"
+  },
+  {
+    "id": "booking",
+    "name": "Booking calendar setup",
+    "desc": "Connect real appointments to your calendar.",
+    "price": 120,
+    "per": "once"
+  },
+  {
+    "id": "seo",
+    "name": "Local SEO boost",
+    "desc": "Help nearby customers find you on Google.",
+    "price": 199,
+    "per": "once"
+  },
+  {
+    "id": "gbp",
+    "name": "Google Business Profile setup",
+    "desc": "Show up on Google Maps with hours and photos.",
+    "price": 75,
+    "per": "once"
+  },
+  {
+    "id": "email",
+    "name": "Business email setup",
+    "desc": "you@yourbusiness.com, set up on your devices.",
+    "price": 49,
+    "per": "once"
+  },
+  {
+    "id": "rush",
+    "name": "Rush delivery",
+    "desc": "Launched within 48 hours of getting your content.",
+    "price": 150,
+    "per": "once"
+  },
+  {
+    "id": "care",
+    "name": "Monthly care plan",
+    "desc": "Hosting, updates, backups and small edits.",
+    "price": 39,
+    "per": "month"
+  }
+]
