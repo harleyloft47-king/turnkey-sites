@@ -1952,7 +1952,7 @@ function photoFor(s,seed){
   const m=/^f(\d)$/.exec(seed);if(m){let n=+m[1];const of=content(s).offer||[];for(let g=0;g<of.length;g++){if(n<of[g].items.length)return P['o'+g+n]||'';n-=of[g].items.length}}
   return '';
 }
-const photoImg=(id,alt)=>`<img class="s-photo" src="${/^blob:/.test(id)?esc(id):'/_blob/'+esc(id)}" alt="${esc(alt||'')}" loading="lazy">`;
+const photoImg=(id,alt)=>`<img class="s-photo" src="${/^blob:/.test(id)||id.includes('/')?esc(id):'/_blob/'+esc(id)}" alt="${esc(alt||'')}" loading="lazy">`;
 function photoSlots(s){
   const c=content(s),kinds=s.pages.map(p=>kindOf(p,c)),out=[['hero','Homepage main picture'],['story','Homepage “About us” picture']];
   if(kinds.includes('about'))out.push(['about','About page picture']);
@@ -2206,7 +2206,8 @@ view();
   const loadTeam=async()=>{try{const r=await fetch('team.json',{cache:'no-store'});const arr=r.ok?await r.json():[];TEAM=sortTeam((Array.isArray(arr)?arr:[]).map(x=>normMember({id:String(x.id||''),data:()=>x})).filter(Boolean))}catch(e){TEAM=[]}teamStatus='ready';onTeam()};
   const use=window.claude&&window.claude.use;
   const loadThemeLocal=async()=>{try{const r=await fetch('theme.json',{cache:'no-store'});if(r.ok){THEME=normTheme(await r.json());applyTheme(THEME)}}catch(e){}};
-  if(!use){AUTH='unavailable';if(current==='admin'){current='';view()}loadThemeLocal();loadTeam();if(!(await loadLocal())){status='nodb';onData()}return}
+  const loadCustomLocal=async()=>{try{const r=await fetch('custom.json',{cache:'no-store'});if(!r.ok)return;const x=await r.json();const n={};for(const [id,v] of Object.entries(x||{})){if(!/^[a-z0-9-]{1,40}$/.test(id))continue;const ph={};for(const [k,val] of Object.entries((v&&v.photos)||{}))if(/^[a-z0-9]{1,8}$/.test(k)&&typeof val==='string'&&/^photos\/[a-z0-9-]+\/[A-Za-z0-9._-]+\.(jpe?g|png|webp)$/i.test(val))ph[k]=val;n[id]={photos:ph,content:cleanContent(v&&v.content)}}CUSTOM=n;if(current==='home'){const g=$('#grid');if(g){g.innerHTML=gridHTML();bindClear()}}else if(current.startsWith('site:'))view()}catch(e){}};
+  if(!use){AUTH='unavailable';loadCustomLocal();if(current==='admin'){current='';view()}loadThemeLocal();loadTeam();if(!(await loadLocal())){status='nodb';onData()}return}
   try{db=await window.claude.use('db')}catch(e){db=null}
   let user=null;try{user=await window.claude.use('user')}catch(e){}
   try{canEdit=!!(user&&await user.canEdit())}catch(e){canEdit=false}

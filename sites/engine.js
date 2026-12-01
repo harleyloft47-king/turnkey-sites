@@ -15,7 +15,7 @@ const money=n=>'$'+Math.round(n).toLocaleString('en-US');
 const hex=(v,d)=>/^#[0-9a-f]{6}$/i.test(String(v))?v:d;
 const str=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'';
 const num=(v,d)=>{const x=Number(v);return Number.isFinite(x)&&x>=0?x:d};
-let SITES=[],status='loading',db=null,canEdit=false,editing=null,confirmDel=null;
+let AUTH='checking',CUSTOM={},FROMFILES=false,SITES=[],status='loading',db=null,canEdit=false,editing=null,confirmDel=null;
 let st={cat:'All',q:'',sort:'featured',plan:{}};
 try{Object.assign(st,JSON.parse(localStorage.getItem('turnkey')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('turnkey',JSON.stringify({cat:st.cat,sort:st.sort,plan:st.plan}))}catch(e){}};
@@ -124,7 +124,8 @@ function generic(s){
    faq:[['How do I book?','Use the booking page or give us a call.'],['Where are you?','See our contact page for directions.'],['What does it cost?','Prices are on our services page.']],
    features:[['Clear services','Show what you offer and what it costs.'],['Online booking','Customers pick a date and time.'],['About page','Tell your story.'],['Contact form','Leads straight to your inbox.'],['Mobile-ready','Works on any phone.'],['Search-friendly','Basic SEO set up.']]};
 }
-const content=s=>C[s.id]||generic(s);
+const trying=s=>typeof TRY!=='undefined'&&TRY&&TRY.id===s.id&&typeof current==='string'&&current.startsWith('try:');
+const content=s=>{const b=C[s.id]||generic(s);const o=CUSTOM[s.id]&&CUSTOM[s.id].content;const m=o?{...b,...o}:b;return trying(s)?{...m,...TRY.content}:m};
 
 /* original illustrations for the Smile demo */
 const TOOTH='M-40,-35C-40,-55-20,-60 0,-50C20,-60 40,-55 40,-35C40,-10 32,5 28,30C25,50 15,55 12,35C9,18-9,18-12,35C-15,55-25,50-28,30C-32,5-40,-10-40,-35Z';
@@ -241,6 +242,7 @@ function demoState(s){
 }
 function hash(str){let h=0;for(const ch of str)h=(h*31+ch.charCodeAt(0))|0;return Math.abs(h)}
 function art(s,seed,label,h){
+  const ph=typeof photoFor==='function'&&photoFor(s,seed);if(ph)return `<div class="s-art" style="height:${h||200}px" role="img" aria-label="${esc(label||'Photo')}">${photoImg(ph,'')}${label?`<span class="s-artlab">${esc(label)}</span>`:''}</div>`;
   const pic=PICS[s.id]&&PICS[s.id](seed);
   if(pic)return `<div class="s-art" style="height:${h||200}px" role="img" aria-label="${esc(label||'Illustration')}">${pic}</div>`;
   const r=hash(s.id+seed),x=20+r%60,y=20+(r>>3)%60,a=(r>>5)%180,sz=14+(r>>7)%22;
@@ -931,7 +933,7 @@ const MENTOR_PICS=sitePics({
 Object.assign(PICS,{torque:TORQUE_PICS,counsel:COUNSEL_PICS,paws:PAWS_PICS,stay:STAY_PICS,mentor:MENTOR_PICS});
 
 function bindDemo(s){
-  const v=$('#view');
+  const v=document.getElementById('tryPreview')||$('#view');
   v.onclick=e=>{
     const t=e.target.closest('button');if(!t||!v.contains(t))return;
     const d=D,c=content(s);
@@ -993,20 +995,22 @@ function bindDemo(s){
   };
 }
 function saveBook(){const f=document.querySelector('form[data-form=book]');if(!f)return;const fd=new FormData(f);for(const k of ['svc','opt','name','email'])if(fd.has(k))D.book[k]=fd.get(k)}
-function redraw(s,top){const y=window.scrollY;$('#view').innerHTML=demo(s);window.scrollTo(0,top?0:y);if(STANDALONE&&onRoute)onRoute(s)}
-
+function redraw(s,top){const tp=document.getElementById('tryPreview');if(tp){const y=tp.scrollTop;tp.innerHTML=demo(s);tp.scrollTop=top?0:y;return}const y=window.scrollY;$('#view').innerHTML=demo(s);window.scrollTo(0,top?0:y);if(STANDALONE&&onRoute)onRoute(s)}
 
 
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)}
 
+function photoFor(s,seed){const P=(CUSTOM[s.id]&&CUSTOM[s.id].photos)||{};if(P[seed])return P[seed];const m=/^f(\d)$/.exec(seed);if(m){let n=+m[1];const of=content(s).offer||[];for(let g=0;g<of.length;g++){if(n<of[g].items.length)return P['o'+g+n]||'';n-=of[g].items.length}}return ''}
+const photoImg=(src,alt)=>`<img class="s-photo" src="${esc(src)}" alt="${esc(alt||'')}" loading="lazy">`;
 let onRoute=null;
-window.mountSite=function(raw,cdata){
+window.mountSite=function(raw,cdata,photos){
   STANDALONE=true;document.body.classList.add('standalone');
   const pages=(Array.isArray(raw.pages)?raw.pages:[]).map(p=>str(p,40)).filter(Boolean);
   const s={id:String(raw.id),name:str(raw.name,60)||'Site',niche:str(raw.niche,80),cat:str(raw.cat,30),bg:hex(raw.bg,'#FFFFFF'),ink:hex(raw.ink,'#16161A'),acc:hex(raw.acc,'#2F4BFF'),
     fontKey:FONTS[raw.font]?raw.font:'sans',head:str(raw.head,90)||str(raw.name,60),cta:str(raw.cta,30)||'Contact us',pages:pages.length?pages:['Home','About','Contact'],about:str(raw.about,600)};
   s.font=FONTS[s.fontKey];s.shots=s.pages.slice(1,4);
   if(cdata)C[s.id]=cdata;
+  if(photos&&typeof photos==='object'){const ph={};for(const [k,v] of Object.entries(photos))if(/^[a-z0-9]{1,8}$/.test(k)&&typeof v==='string'&&/^[A-Za-z0-9._\/-]+\.(jpe?g|png|webp)$/i.test(v)&&!v.includes('..'+'..'))ph[k]=v;CUSTOM[s.id]={photos:ph}}
   document.body.style.background=s.bg;
   const slugs=s.pages.map((p,i)=>i?p.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''):'home');
   const pick=()=>{const i=slugs.indexOf(location.hash.slice(1));return i<0?0:i};
