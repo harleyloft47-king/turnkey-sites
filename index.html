@@ -414,6 +414,7 @@ kbd{font:600 12px Inter,sans-serif;border:1px solid var(--line);border-bottom-wi
 .atx strong{display:block;font-size:15px}.atx small{display:block;color:var(--mute);font-size:13px;margin-top:2px}.addon .price{font-size:14px;white-space:nowrap}
 .sumrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.sumrow strong{font-size:20px}.sumrow small{font-size:13px;color:var(--mute);font-weight:500}
 .colines{display:grid;gap:6px;font-size:15px}.coline{display:flex;justify-content:space-between;gap:12px}.coline span:first-child{color:var(--mute)}
+.linkbtn{background:none;border:0;padding:6px 0;color:var(--blue);font:600 15px Inter,sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 </style>
 </head>
 <body>
@@ -440,6 +441,7 @@ kbd{font:600 12px Inter,sans-serif;border:1px solid var(--line);border-bottom-wi
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="config.js"></script>
 <script>
 {
 const FONTS={serif:"'Fraunces',serif",elegant:"'DM Serif Display',serif",sans:"'Space Grotesk',sans-serif"};
@@ -1639,7 +1641,7 @@ function loginScreen(){
   <p class="note" style="margin-top:22px">Access is checked by Claude’s servers, so the admin can’t be opened or changed without the owner’s account.</p></div></section>`;
 }
 function admin(){
-  if(AUTH==='ghlogin')return ghLoginScreen();
+  if(AUTH==='login')return sbLoginScreen();
   if(AUTH!=='owner')return loginScreen();
   if(status==='loading'||status==='slow')return '<section class="wrap band"><div class="empty">Loading…</div></section>';
   if(!db||status==='error')return '<section class="wrap band"><div class="empty">The admin needs the shop’s storage, which isn’t available here. Open this page on claude.ai while signed in.</div></section>';
@@ -1647,7 +1649,7 @@ function admin(){
   const e=editing?SITES.find(s=>s.id===editing):null;
   const v=e?{...e,font:e.fontKey,pages:e.pages.join(', ')}:blank;
   const catOpts=[...new Set(['Food','Wellness','Services','Creative',...SITES.map(s=>s.cat)])].map(c=>`<option value="${esc(c)}">`).join('');
-  return `<div class="wrap" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding-top:28px"><div><h1 style="font-size:clamp(32px,4vw,44px)">Manage sites</h1><p class="note" style="margin-top:8px"><span class="ownerchip">✓ Signed in as the shop owner</span> ${GHMODE?'Changes save to GitHub. Visitors see them within a few minutes.':'Changes go live in the shop right away.'}</p></div><div style="display:flex;flex-wrap:wrap;gap:8px">${canEdit&&db&&status==='ready'?'<button class="btn sm" data-jump="teamAdmin">Team</button><button class="btn sm" data-jump="addonAdmin">Add-ons</button><button class="btn sm" data-jump="lookAdmin">Look &amp; feel</button>':''}${GHMODE?'<button class="btn sm" id="ghOut">Sign out</button>':''}<a class="btn" href="#home">View shop</a></div></div>
+  return `<div class="wrap" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding-top:28px"><div><h1 style="font-size:clamp(32px,4vw,44px)">Manage sites</h1><p class="note" style="margin-top:8px"><span class="ownerchip">✓ Signed in as the shop owner</span> ${SBMODE?'Changes go live on your site right away.':'Changes go live in the shop right away.'}</p></div><div style="display:flex;flex-wrap:wrap;gap:8px">${canEdit&&db&&status==='ready'?'<button class="btn sm" data-jump="teamAdmin">Team</button><button class="btn sm" data-jump="addonAdmin">Add-ons</button><button class="btn sm" data-jump="lookAdmin">Look &amp; feel</button>':''}${SBMODE?'<button class="btn sm" id="ghOut">Sign out</button>':''}<a class="btn" href="#home">View shop</a></div></div>
   <section class="wrap adm" style="margin-top:28px">
     <div class="panel">
       <h2 id="formTitle">${e?'Edit '+esc(e.name):'Add a new site'}</h2>
@@ -1785,7 +1787,7 @@ function normMember(d){
     skin:SKINS[x.skin]?x.skin:'medium',hair:HAIRS[x.hair]?x.hair:'brown',style:STYLES.includes(x.style)?x.style:'short',
     color:hex(x.color,'#2F4BFF'),order:num(x.order,0),
     photoId:typeof x.photoId==='string'&&/^[A-Za-z0-9_-]{4,120}$/.test(x.photoId)?x.photoId:'',
-    photoPath:typeof x.photoPath==='string'&&/^photos\/[A-Za-z0-9._-]+\.(jpe?g|png|webp)$/i.test(x.photoPath)?x.photoPath:''};
+    photoPath:isPhotoRef(x.photoPath)?x.photoPath:''};
 }
 let assetsNS=null;
 async function shrinkImage(file){
@@ -2057,7 +2059,7 @@ async function slotUpload(s,seed,f){
   catch(e){if(slot)slot.classList.remove('busy');toast('Upload failed. Try a smaller JPG or PNG.')}
 }
 const clipImage=e=>{const it=[...((e.clipboardData&&e.clipboardData.items)||[])].find(i=>i.kind==='file'&&/^image\//.test(i.type));return it?it.getAsFile():null};
-document.addEventListener('click',e=>{if(e.target.closest('#ghOut')){ghForget();location.hash='home';location.reload()}});
+document.addEventListener('click',e=>{if(e.target.closest('#ghOut')&&SB){SB.auth.signOut().finally(()=>{location.hash='home';location.reload()})}});
 document.addEventListener('paste',e=>{
   if(current.startsWith('edit:')&&EDIT&&EDIT.tab==='pics'){
     const tag=(document.activeElement&&document.activeElement.tagName)||'';if(/INPUT|TEXTAREA/.test(tag))return;
@@ -2179,66 +2181,71 @@ function bindAddonsAdmin(){const f=$('#addonForm');if(!f)return;const A=$('#addo
  f.onsubmit=async e=>{e.preventDefault();sync();const items=normAddons(addonDraft);const b=$('#adSave');b.disabled=true;b.textContent='Saving…';
   try{await db.doc('settings/addons').set({items});ADDONS=items;addonDraft=null;toast('Add-ons saved');re()}catch(x){b.disabled=false;b.textContent='Save add-ons';toast('Couldn’t save. Try again.')}}}
 
-/* ---------- live-site admin: GitHub sign-in and saving ---------- */
-const GH_REPO='harleyloft47-king/turnkey-sites',GH_BRANCH='main',GH_API='https://api.github.com/repos/'+GH_REPO;
-let GHMODE=false;
-const ghToken=()=>{try{return localStorage.getItem('turnkey-gh')||sessionStorage.getItem('turnkey-gh')||''}catch(e){return ''}};
-const ghForget=()=>{try{localStorage.removeItem('turnkey-gh');sessionStorage.removeItem('turnkey-gh')}catch(e){}};
-const ghH=t=>({Authorization:'Bearer '+t,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'});
-async function ghVerify(t){try{const r=await fetch(GH_API,{headers:ghH(t),cache:'no-store'});if(r.status===401)return 'bad';if(!r.ok)return 'noaccess';const j=await r.json();return j&&j.permissions&&j.permissions.push?'ok':'noaccess'}catch(e){return 'offline'}}
-const b64bytes=bytes=>{let s='';for(let i=0;i<bytes.length;i+=0x8000)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));return btoa(s)};
-async function ghRead(t,path){const r=await fetch(GH_API+'/contents/'+path+'?ref='+GH_BRANCH,{headers:{...ghH(t),Accept:'application/vnd.github.raw'},cache:'no-store'});if(r.status===404)return null;if(!r.ok)throw new Error('read '+r.status);return r.text()}
-async function ghPut(t,path,b64,msg){
-  let sha;const g=await fetch(GH_API+'/contents/'+path+'?ref='+GH_BRANCH,{headers:ghH(t),cache:'no-store'});if(g.ok)sha=(await g.json()).sha;
-  const r=await fetch(GH_API+'/contents/'+path,{method:'PUT',headers:{...ghH(t),'Content-Type':'application/json'},body:JSON.stringify({message:msg,content:b64,branch:GH_BRANCH,...(sha?{sha}:{})})});
-  if(!r.ok){const e=new Error('save '+r.status);e.status=r.status;throw e}
+/* ---------- live-site admin: email & password via Supabase ---------- */
+const SBCFG=(window.TURNKEY_SB&&window.TURNKEY_SB.url&&window.TURNKEY_SB.key)?window.TURNKEY_SB:null;
+let SB=null,SBMODE=false,SBERR='',SBRECOVER=false;
+const sbPhotoBase=()=>SBCFG?SBCFG.url.replace(/\/$/,'')+'/storage/v1/object/public/photos/':'\u0000';
+const isPhotoRef=v=>typeof v==='string'&&((/^photos\/[A-Za-z0-9._\/-]+\.(jpe?g|png|webp)$/i.test(v)&&!v.includes('..'))||(v.startsWith(sbPhotoBase())&&/^[A-Za-z0-9._\/-]+\.(jpe?g|png|webp)$/i.test(v.slice(sbPhotoBase().length))&&!v.includes('..')));
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+async function sbInit(){
+  if(!SBCFG)return null;
+  try{if(!window.supabase)await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js');
+    SB=window.supabase.createClient(SBCFG.url,SBCFG.key,{auth:{persistSession:true,detectSessionInUrl:true}});
+    SB.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){SBRECOVER=true;location.hash='admin';current='';view()}});
+    if(/type=recovery/.test(location.hash))SBRECOVER=true;
+    return SB}catch(e){return null}
 }
-async function makeGHDB(t){
-  const files={sites:'sites.json',team:'team.json',custom:'custom.json',theme:'theme.json',addons:'addons.json'};
-  const parse=x=>{try{return x?JSON.parse(x):null}catch(e){return null}};
-  const [si,te,cu,th,ad]=await Promise.all(Object.values(files).map(f=>ghRead(t,f)));
-  const S={sites:{},team:{},custom:{},theme:parse(th),addons:null};
-  (parse(si)||[]).forEach(x=>{if(x&&x.id){const{id,...d}=x;S.sites[id]=d}});
-  (parse(te)||[]).forEach(x=>{if(x&&x.id){const{id,...d}=x;S.team[id]=d}});
-  S.custom=parse(cu)||{};const a=parse(ad);S.addons=Array.isArray(a)?{items:a}:null;
-  const L={};const fire=k=>(L[k]||[]).forEach(f=>f());
-  let q=Promise.resolve();
-  const enc=o=>b64bytes(new TextEncoder().encode(JSON.stringify(o,null,2)+'\n'));
-  const write=(k,msg)=>{const body=k==='sites'||k==='team'?Object.entries(S[k]).map(([id,d])=>({id,...d})):k==='addons'?(S.addons?S.addons.items:[]):k==='theme'?(S.theme||{preset:'default',corners:'round'}):S.custom;
-    if(k==='sites')body.sort((a,b)=>(b.order||0)-(a.order||0));const p=q.then(()=>ghPut(t,files[k],enc(body),msg));q=p.catch(()=>{});return p};
+async function sbIsAdmin(){try{const {data:{session}}=await SB.auth.getSession();if(!session)return false;const {data,error}=await SB.from('admins').select('email').limit(1);return !error&&data&&data.length>0}catch(e){return false}}
+async function makeSBDB(){
+  const keys=['sites','team','custom','theme','addons'];
+  const {data,error}=await SB.from('kv').select('key,value').in('key',keys);if(error)throw error;if(!data||!data.some(r=>r.key==='sites'))throw new Error('empty');
+  const V={};(data||[]).forEach(r=>V[r.key]=r.value);
+  const S={sites:{},team:{},custom:V.custom&&typeof V.custom==='object'?V.custom:{},theme:V.theme||null,addons:Array.isArray(V.addons)?{items:V.addons}:null};
+  (Array.isArray(V.sites)?V.sites:[]).forEach(x=>{if(x&&x.id){const{id,...d}=x;S.sites[id]=d}});
+  (Array.isArray(V.team)?V.team:[]).forEach(x=>{if(x&&x.id){const{id,...d}=x;S.team[id]=d}});
+  const L={};const fire=k=>(L[k]||[]).forEach(f=>f());let q=Promise.resolve();
+  const write=k=>{const body=k==='sites'||k==='team'?Object.entries(S[k]).map(([id,d])=>({id,...d})):k==='addons'?(S.addons?S.addons.items:[]):k==='theme'?(S.theme||{preset:'default',corners:'round'}):S.custom;
+    if(k==='sites')body.sort((a,b)=>(b.order||0)-(a.order||0));
+    const p=q.then(async()=>{const {error}=await SB.from('kv').upsert({key:k,value:body,updated_at:new Date().toISOString()});if(error)throw error});q=p.catch(()=>{});return p};
   const colSnap=k=>({metadata:{fromCache:false},docs:Object.entries(S[k]).map(([id,d])=>({id,exists:true,data:()=>d}))});
-  const col=k=>({onSnapshot:(cb)=>{const f=()=>cb(colSnap(k));(L[k]=L[k]||[]).push(f);setTimeout(f,0);return ()=>{}},
-    doc:id=>({set:async d=>{S[k][id]=JSON.parse(JSON.stringify(d));fire(k);await write(k,`Admin: update ${k} “${id}”`)},delete:async()=>{delete S[k][id];fire(k);await write(k,`Admin: remove ${k} “${id}”`)}})});
-  const one=k=>({onSnapshot:(cb)=>{const f=()=>cb({exists:!!S[k],data:()=>S[k]});(L[k]=L[k]||[]).push(f);setTimeout(f,0);return ()=>{}},set:async d=>{S[k]=JSON.parse(JSON.stringify(d));fire(k);await write(k,'Admin: update '+k)}});
+  const col=k=>({onSnapshot:cb=>{const f=()=>cb(colSnap(k));(L[k]=L[k]||[]).push(f);setTimeout(f,0);return ()=>{}},
+    doc:id=>({set:async d=>{S[k][id]=JSON.parse(JSON.stringify(d));fire(k);await write(k)},delete:async()=>{delete S[k][id];fire(k);await write(k)}})});
+  const one=k=>({onSnapshot:cb=>{const f=()=>cb({exists:!!S[k],data:()=>S[k]});(L[k]=L[k]||[]).push(f);setTimeout(f,0);return ()=>{}},set:async d=>{S[k]=JSON.parse(JSON.stringify(d));fire(k);await write(k)}});
   return {collection:c=>col(c),doc:p=>{const [c,id]=p.split('/');if(c==='settings')return one(id);return col(c).doc(id)}};
 }
-const ghAssets=t=>({upload:async blob=>{const name='photos/up-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7)+'.jpg';
-  await ghPut(t,name,b64bytes(new Uint8Array(await blob.arrayBuffer())),'Admin: add photo');const u=URL.createObjectURL(blob);GH_LOCAL[name]=u;return {id:name,path:name}}});
+const sbAssets=()=>({upload:async blob=>{const name='up-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7)+'.jpg';
+  const {error}=await SB.storage.from('photos').upload(name,blob,{contentType:'image/jpeg',upsert:false});if(error)throw error;
+  const url=sbPhotoBase()+name;GH_LOCAL[url]=URL.createObjectURL(blob);return {id:url,path:url}}});
 const GH_LOCAL={};
-function ghLoginScreen(err){
-  return `<section class="wrap band"><div class="login" style="max-width:620px;text-align:left"><div class="lockic">${'<svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="12" cy="16" r="1.3" fill="currentColor"/></svg>'}</div>
-  <h1 style="text-align:center">Admin sign-in</h1><p style="text-align:center">Sign in with a GitHub access key for the <strong>turnkey-sites</strong> repository. GitHub checks it, and only accounts allowed to change the site can save.</p>
-  ${err?`<p class="err" role="alert" style="margin-top:14px;text-align:center">${esc(err)}</p>`:''}
-  <form id="ghForm" style="display:grid;gap:12px;margin-top:20px">
-    <label style="display:grid;gap:6px;font-weight:600;font-size:14px">GitHub access key<input id="ghTok" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…" required style="font:16px Inter,sans-serif;min-height:46px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)"></label>
-    <label style="display:flex;gap:10px;align-items:center;font-size:15px"><input type="checkbox" id="ghRemember" checked style="width:20px;height:20px;accent-color:var(--blue)"> Keep me signed in on this device</label>
-    <button class="btn primary" type="submit" id="ghGo" style="min-height:50px">Sign in</button>
-  </form>
-  <details style="margin-top:22px"><summary style="font-weight:600;cursor:pointer">How to get your access key (one time, about 2 minutes)</summary>
-  <ol style="margin:12px 0 0;padding-left:20px;display:grid;gap:8px;color:var(--mute)">
-    <li>Open <a href="https://github.com/settings/personal-access-tokens/new">GitHub → New fine-grained token</a> while signed in to GitHub.</li>
-    <li>Name it <strong>Turnkey admin</strong> and pick an expiration (for example 90 days).</li>
-    <li>Under <strong>Repository access</strong>, choose <strong>Only select repositories</strong> → <strong>turnkey-sites</strong>.</li>
-    <li>Under <strong>Permissions → Repository permissions</strong>, set <strong>Contents</strong> to <strong>Read and write</strong>.</li>
-    <li>Press <strong>Generate token</strong>, copy it, and paste it above.</li></ol>
-  <p class="note" style="margin-top:12px">Keep the key private, like a password. Use it only on your own devices. You can cancel it any time on GitHub.</p></details>
-  <div class="actions" style="justify-content:center;margin-top:22px"><a class="btn" href="#home">Back to the shop</a></div></div></section>`;
+const lockSvg='<svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="12" cy="16" r="1.3" fill="currentColor"/></svg>';
+const fieldCss='font:16px Inter,sans-serif;min-height:46px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)';
+function sbLoginScreen(){
+  if(!SBCFG||!SB)return `<section class="wrap band"><div class="login"><div class="lockic">${lockSvg}</div><h1>Admin isn’t set up yet</h1><p>The admin sign-in for this site is still being connected. Check back soon.</p><div class="actions" style="justify-content:center"><a class="btn primary" href="#home">Back to the shop</a></div></div></section>`;
+  if(SBRECOVER)return `<section class="wrap band"><div class="login"><div class="lockic">${lockSvg}</div><h1>Choose a new password</h1>${SBERR?`<p class="err" role="alert">${esc(SBERR)}</p>`:''}
+    <form id="sbNew" style="display:grid;gap:12px;margin-top:20px;text-align:left"><label style="display:grid;gap:6px;font-weight:600;font-size:14px">New password<input id="sbPw1" type="password" autocomplete="new-password" minlength="10" required style="${fieldCss}"></label>
+    <label style="display:grid;gap:6px;font-weight:600;font-size:14px">Type it again<input id="sbPw2" type="password" autocomplete="new-password" minlength="10" required style="${fieldCss}"></label>
+    <button class="btn primary" type="submit" style="min-height:50px">Save new password</button></form></div></section>`;
+  return `<section class="wrap band"><div class="login"><div class="lockic">${lockSvg}</div><h1>Admin sign-in</h1><p>For the shop owner only.</p>
+    ${SBERR?`<p class="err" role="alert" style="margin-top:12px">${esc(SBERR)}</p>`:''}
+    <form id="sbForm" style="display:grid;gap:12px;margin-top:20px;text-align:left">
+      <label style="display:grid;gap:6px;font-weight:600;font-size:14px">Email<input id="sbEmail" type="email" autocomplete="username" required style="${fieldCss}"></label>
+      <label style="display:grid;gap:6px;font-weight:600;font-size:14px">Password<input id="sbPass" type="password" autocomplete="current-password" required style="${fieldCss}"></label>
+      <button class="btn primary" type="submit" id="sbGo" style="min-height:50px">Sign in</button>
+    </form>
+    <p style="margin-top:14px"><button class="linkbtn" id="sbForgot" type="button">Forgot your password?</button></p>
+    <div class="actions" style="justify-content:center;margin-top:16px"><a class="btn" href="#home">Back to the shop</a></div></div></section>`;
 }
-function bindGhLogin(){const f=$('#ghForm');if(!f)return;f.onsubmit=async e=>{e.preventDefault();const t=$('#ghTok').value.trim();if(!t)return;const b=$('#ghGo');b.disabled=true;b.textContent='Checking with GitHub…';
-  const r=await ghVerify(t);
-  if(r!=='ok'){b.disabled=false;b.textContent='Sign in';const msg={bad:'GitHub didn’t accept that key. Check you copied all of it, or make a new one.',noaccess:'That key works, but it can’t change the turnkey-sites repository. Give it Contents: Read and write on turnkey-sites.',offline:'Couldn’t reach GitHub. Check your connection and try again.'}[r];$('#view').innerHTML=ghLoginScreen(msg);bindGhLogin();return}
-  try{($('#ghRemember').checked?localStorage:sessionStorage).setItem('turnkey-gh',t)}catch(x){}
-  location.reload()}}
+function bindSbLogin(){
+  const f=$('#sbForm');if(f)f.onsubmit=async e=>{e.preventDefault();const b=$('#sbGo');b.disabled=true;b.textContent='Signing in…';
+    const {error}=await SB.auth.signInWithPassword({email:$('#sbEmail').value.trim(),password:$('#sbPass').value});
+    if(error){SBERR=/invalid/i.test(error.message)?'That email and password don’t match. Try again.':'Couldn’t sign in: '+error.message;current='';view();return}
+    SBERR='';location.reload()};
+  const fg=$('#sbForgot');if(fg)fg.onclick=async()=>{const em=($('#sbEmail').value||'').trim();if(!em){SBERR='Type your email above first, then press “Forgot your password?”';current='';view();return}
+    const {error}=await SB.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});SBERR='';toast(error?'Couldn’t send the email. Try again.':'If that email is an admin, a reset link is on its way.')};
+  const n=$('#sbNew');if(n)n.onsubmit=async e=>{e.preventDefault();const a=$('#sbPw1').value,b2=$('#sbPw2').value;if(a!==b2){SBERR='The two passwords don’t match.';current='';view();return}
+    const {error}=await SB.auth.updateUser({password:a});if(error){SBERR='Couldn’t save: '+error.message;current='';view();return}
+    SBRECOVER=false;SBERR='';toast('Password saved');location.hash='admin';location.reload()};
+}
 
 /* ---------- routing ---------- */
 let current='';
@@ -2254,7 +2261,7 @@ function view(){
     current='edit:'+s.id;v.innerHTML=editPage(s);bindEdit(s);document.title='Customize '+s.name+' · Turnkey Sites';window.scrollTo(0,0);return}
   if(id==='team'){document.body.classList.remove('demo-mode');current='team';v.innerHTML=teamPage();bindTeam();document.title='Our team · Turnkey Sites';window.scrollTo(0,0);return}
   if(id==='custom'){document.body.classList.remove('demo-mode');current='custom';v.innerHTML=customPage();bindCustom();document.title='Custom websites · Turnkey Sites';window.scrollTo(0,0);return}
-  if(id==='admin'){current='admin';const full=canEdit&&db&&status==='ready';v.innerHTML=admin()+(full?teamAdmin()+addonsAdmin()+themeAdmin():'');bindAdmin();bindList();bindGhLogin();bindTeamAdmin();bindAddonsAdmin();bindThemeAdmin();v.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{const t=document.getElementById(b.dataset.jump);if(t)t.scrollIntoView()});document.title='Admin · Turnkey Sites';return}
+  if(id==='admin'){current='admin';const full=canEdit&&db&&status==='ready';v.innerHTML=admin()+(full?teamAdmin()+addonsAdmin()+themeAdmin():'');bindAdmin();bindList();bindSbLogin();bindTeamAdmin();bindAddonsAdmin();bindThemeAdmin();v.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{const t=document.getElementById(b.dataset.jump);if(t)t.scrollIntoView()});document.title='Admin · Turnkey Sites';return}
   const s=SITES.find(x=>x.id===id);
   if(s){const same=current==='site:'+id;const y=window.scrollY;current='site:'+id;v.innerHTML=listing(s);document.title=s.name+' · Turnkey Sites';window.scrollTo(0,same?y:0);bindListing(s);return}
   if(id&&!['home','top','catalog','how','faq'].includes(id)&&(status==='loading'||status==='slow')){current='wait';v.innerHTML='<section class="wrap band"><div class="empty">Loading…</div></section>';return}
@@ -2314,10 +2321,11 @@ view();
   const use=window.claude&&window.claude.use;
   const loadAddonsLocal=async()=>{try{const r=await fetch('addons.json',{cache:'no-store'});if(r.ok){const a=normAddons(await r.json());if(a&&a.length){ADDONS=a;if(current.startsWith('site:'))view()}}}catch(e){}};
   const loadThemeLocal=async()=>{try{const r=await fetch('theme.json',{cache:'no-store'});if(r.ok){THEME=normTheme(await r.json());applyTheme(THEME)}}catch(e){}};
-  const loadCustomLocal=async()=>{try{const r=await fetch('custom.json',{cache:'no-store'});if(!r.ok)return;const x=await r.json();const n={};for(const [id,v] of Object.entries(x||{})){if(!/^[a-z0-9-]{1,40}$/.test(id))continue;const ph={};for(const [k,val] of Object.entries((v&&v.photos)||{}))if(/^[a-z0-9]{1,8}$/.test(k)&&typeof val==='string'&&/^photos\/[A-Za-z0-9._\/-]+\.(jpe?g|png|webp)$/i.test(val)&&!val.includes('..'))ph[k]=val;n[id]={photos:ph,content:cleanContent(v&&v.content)}}CUSTOM=n;if(current==='home'){const g=$('#grid');if(g){g.innerHTML=gridHTML();bindClear()}}else if(current.startsWith('site:'))view()}catch(e){}};
-  if(!use){const tok=ghToken();let ok=false;
-    if(tok){const r=await ghVerify(tok);if(r==='ok'){try{db=await makeGHDB(tok);assetsNS=ghAssets(tok);canEdit=true;AUTH='owner';GHMODE=true;FROMFILES=true;ok=true}catch(e){}}else if(r!=='offline')ghForget()}
-    if(!ok){AUTH='ghlogin';loadAddonsLocal();loadCustomLocal();if(current==='admin'){current='';view()}loadThemeLocal();loadTeam();if(!(await loadLocal())){status='nodb';onData()}return}
+  const loadCustomLocal=async()=>{try{const r=await fetch('custom.json',{cache:'no-store'});if(!r.ok)return;const x=await r.json();const n={};for(const [id,v] of Object.entries(x||{})){if(!/^[a-z0-9-]{1,40}$/.test(id))continue;const ph={};for(const [k,val] of Object.entries((v&&v.photos)||{}))if(/^[a-z0-9]{1,8}$/.test(k)&&typeof val==='string'&&isPhotoRef(val))ph[k]=val;n[id]={photos:ph,content:cleanContent(v&&v.content)}}CUSTOM=n;if(current==='home'){const g=$('#grid');if(g){g.innerHTML=gridHTML();bindClear()}}else if(current.startsWith('site:'))view()}catch(e){}};
+  if(!use){await sbInit();let ok=false;
+    if(SB){try{const adm=await sbIsAdmin();db=await makeSBDB();SBMODE=true;FROMFILES=true;if(adm){canEdit=true;AUTH='owner';assetsNS=sbAssets()}else AUTH='login';ok=true}catch(e){}}
+    if(!ok){AUTH='login';loadAddonsLocal();loadCustomLocal();if(current==='admin'){current='';view()}loadThemeLocal();loadTeam();if(!(await loadLocal())){status='nodb';onData()}return}
+    if(current==='admin'||current.startsWith('edit')){current='';view()}
   }else{
   try{db=await window.claude.use('db')}catch(e){db=null}
   let user=null;try{user=await window.claude.use('user')}catch(e){}
@@ -2325,11 +2333,11 @@ view();
   if(canEdit)AUTH='owner';else{let uid=null;try{uid=user&&await user.id()}catch(e){}AUTH=uid?'noaccess':'signedout'}}
   const al=$('#adminLink');if(al&&canEdit)al.querySelector('span').textContent='Admin';
   if(!canEdit&&current==='admin'){current='';view()}
-  if(canEdit&&!GHMODE){try{assetsNS=await window.claude.use('assets')}catch(e){assetsNS=null}}if(canEdit&&current==='admin'){current='';view()}
+  if(canEdit&&!SBMODE){try{assetsNS=await window.claude.use('assets')}catch(e){assetsNS=null}}if(canEdit&&current==='admin'){current='';view()}
   if(!db){loadThemeLocal();loadTeam();if(!(await loadLocal())){status='nodb';onData()}return}
   db.doc('settings/addons').onSnapshot(sn=>{const a=sn.exists&&normAddons((sn.data()||{}).items);ADDONS=a&&a.length?a:DEFAULT_ADDONS;if(current.startsWith('site:'))view()},()=>{});
   db.doc('settings/theme').onSnapshot(sn=>{THEME=sn.exists?normTheme(sn.data()):null;if(!themeDraft)applyTheme(THEME)},()=>{});
-  db.collection('custom').onSnapshot(snap=>{const n={};snap.docs.forEach(d=>{if(!/^[a-z0-9-]{1,40}$/.test(d.id))return;const x=d.data()||{};const ph={};if(x.photos&&typeof x.photos==='object')for(const [k,val] of Object.entries(x.photos))if(/^[a-z0-9]{1,8}$/.test(k)&&typeof val==='string'&&(/^[A-Za-z0-9_-]{4,120}$/.test(val)||/^photos\/[A-Za-z0-9._\/-]+\.(jpe?g|png|webp)$/i.test(val)&&!val.includes('..')))ph[k]=val;n[d.id]={photos:ph,content:cleanContent(x.content)}});CUSTOM=n;
+  db.collection('custom').onSnapshot(snap=>{const n={};snap.docs.forEach(d=>{if(!/^[a-z0-9-]{1,40}$/.test(d.id))return;const x=d.data()||{};const ph={};if(x.photos&&typeof x.photos==='object')for(const [k,val] of Object.entries(x.photos))if(/^[a-z0-9]{1,8}$/.test(k)&&typeof val==='string'&&(/^[A-Za-z0-9_-]{4,120}$/.test(val)||isPhotoRef(val)))ph[k]=val;n[d.id]={photos:ph,content:cleanContent(x.content)}});CUSTOM=n;
     if(current==='home'){const g=$('#grid');if(g){g.innerHTML=gridHTML();bindClear()}}else if(current.startsWith('site:'))view();else if(current.startsWith('edit:')&&EDIT&&EDIT.tab==='pics'){const s=SITES.find(x=>'edit:'+x.id===current),b=$('#editBody');if(s&&b){b.innerHTML=picsUI(s);bindEdit(s)}}},()=>{});
   db.collection('team').onSnapshot(snap=>{TEAM=sortTeam(snap.docs.map(normMember).filter(Boolean));teamStatus='ready';onTeam()},()=>{loadTeam()});
   const timer=setTimeout(()=>{if(status==='loading'){status='slow';onData()}},10000);
