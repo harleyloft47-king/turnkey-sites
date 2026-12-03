@@ -1018,14 +1018,19 @@ window.mountSite=function(raw,cdata,photos){
   onRoute=()=>{const c=content(s);document.title=(D.page?s.pages[D.page]+' · ':'')+c.biz;try{history.replaceState(null,'',D.page?'#'+slugs[D.page]:location.pathname+location.search)}catch(e){}};
   $('#view').innerHTML=demo(s);bindDemo(s);onRoute();
   (async()=>{try{
-    const [sr,cr]=await Promise.all(['../../sites.json','../../custom.json'].map(u=>fetch(u,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)));
+    let [sr,cr]=await Promise.all(['../../sites.json','../../custom.json'].map(u=>fetch(u,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)));
+    let SBP='';
+    try{const t=await fetch('../../config.js',{cache:'no-store'}).then(r=>r.ok?r.text():'');
+      const url=(t.match(/url:\s*'(https:\/\/[a-z0-9]+\.supabase\.co)'/)||[])[1],key=(t.match(/key:\s*'([A-Za-z0-9._-]+)'/)||[])[1];
+      if(url&&key){const rows=await fetch(url+'/rest/v1/kv?select=key,value&key=in.(sites,custom)',{headers:{apikey:key,Authorization:'Bearer '+key},cache:'no-store'}).then(r=>r.ok?r.json():null);
+        if(Array.isArray(rows)){SBP=url+'/storage/v1/object/public/photos/';for(const r of rows){if(r.key==='sites'&&Array.isArray(r.value))sr=r.value;if(r.key==='custom'&&r.value&&typeof r.value==='object')cr=r.value}}}}catch(e){}
     const row=Array.isArray(sr)&&sr.find(x=>x&&x.id===s.id);let changed=false;
     if(row){for(const k of ['bg','ink','acc'])if(/^#[0-9a-f]{6}$/i.test(row[k]||'')&&row[k]!==s[k]){s[k]=row[k];changed=true}
       for(const [k,m] of [['head',90],['cta',30],['name',60]])if(typeof row[k]==='string'&&row[k].trim()&&row[k]!==s[k]){s[k]=str(row[k],m);changed=true}
       if(FONTS[row.font]&&row.font!==s.fontKey){s.fontKey=row.font;s.font=FONTS[row.font];changed=true}
       document.body.style.background=s.bg}
     const cu=cr&&cr[s.id];
-    if(cu){const ph={...((CUSTOM[s.id]||{}).photos||{})};for(const [k,v] of Object.entries(cu.photos||{}))if(/^[a-z0-9]{1,8}$/.test(k)&&typeof v==='string'&&/^photos\/[A-Za-z0-9._\/-]+\.(jpe?g|png|webp)$/i.test(v)&&!v.includes('..'))ph[k]='../../'+v;
+    if(cu){const ph={...((CUSTOM[s.id]||{}).photos||{})};for(const [k,v] of Object.entries(cu.photos||{}))if(/^[a-z0-9]{1,8}$/.test(k)&&typeof v==='string'){if(/^photos\/[A-Za-z0-9._\/-]+\.(jpe?g|png|webp)$/i.test(v)&&!v.includes('..'))ph[k]='../../'+v;else if(SBP&&v.startsWith(SBP)&&/^[A-Za-z0-9._-]+\.(jpe?g|png|webp)$/i.test(v.slice(SBP.length)))ph[k]=v}
       CUSTOM[s.id]={photos:ph,content:cu.content&&typeof cu.content==='object'?cu.content:undefined};changed=true}
     if(changed){redraw(s)}
   }catch(e){}})();
